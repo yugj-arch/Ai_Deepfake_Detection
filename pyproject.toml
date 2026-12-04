@@ -12,7 +12,8 @@ dependencies = [
     "opencv-python-headless>=4.8,<5",
     "pillow>=10,<13",
     "scikit-learn==1.7.2",
-    "fastapi>=0.110,<1",
+    # 0.142+ adds OpenTelemetry request hooks that crash every request on Vercel.
+    "fastapi>=0.110,<0.142",
     "python-multipart>=0.0.9",
     "pypdf>=5,<7",
     "pydantic>=2.6,<3",
