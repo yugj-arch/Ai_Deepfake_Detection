@@ -1,0 +1,30 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e8]:
+      - heading "AI Forensics Sentinel" [level=1] [ref=e9]
+      - generic [ref=e10]: Transfer Learning & Spectral Artifact Analysis
+    - generic [ref=e11]:
+      - link "Download Folder (.ZIP)" [ref=e12] [cursor=pointer]:
+        - /url: /download
+      - generic [ref=e16]: FASTAPI BACKEND ACTIVE
+  - generic [ref=e20]:
+    - button "Image Deepfake Detection" [ref=e21] [cursor=pointer]
+    - button "AI Text & LLM Detection" [ref=e26] [cursor=pointer]
+  - main [ref=e30]:
+    - generic [ref=e32]:
+      - generic [ref=e33]:
+        - generic [ref=e34]: Image Forensic Ingestion
+        - generic [ref=e38]: Upload face photo or synthetic image (EfficientNet-B0 + 2D FFT Analysis)
+        - generic [ref=e39] [cursor=pointer]:
+          - generic [ref=e40]: 📁
+          - paragraph [ref=e41]: Drag and drop an image here, or click to browse
+          - generic [ref=e42]: Supports PNG, JPG, WEBP (Standardized to 224x224)
+        - generic [ref=e43]:
+          - generic [ref=e44]: "Curated Test Samples:"
+          - button "🛡️ Authentic Camera Photo (Apple iPhone EXIF)" [ref=e45] [cursor=pointer]
+          - button "⚠️ Synthetic Deepfake (StyleGAN Artifacts)" [ref=e46] [cursor=pointer]
+        - button "Execute Deepfake Forensic Scan" [ref=e47] [cursor=pointer]
+      - generic [ref=e49]:
+        - generic [ref=e50]: Forensic Diagnostic Readout
+        - generic [ref=e54]: Transfer Learning Confidence, FFT Spectrum & Grad-CAM Heatmap
+        - paragraph [ref=e59]: No image submitted for forensic analysis yet.

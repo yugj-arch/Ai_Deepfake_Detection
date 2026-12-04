@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234cc4f5' stroke-width='2'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3C/svg%3E">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel: AI content forensics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0c1626;
+      --bg-card: #13213a;
+      --bg-card-hover: #182a49;
+      --bg-inset: #0f1c32;
+      --bg-raised: #1d3052;
+      --border-color: #243a60;
+      --border-strong: #365486;
+      --primary: #4cc4f5;
+      --primary-hover: #7bd3f8;
+      --accent-red: #f0616d;
+      --accent-green: #34c9a0;
+      --accent-amber: #e8a33a;
+      --accent-cyan: #4cc4f5;
+      --text-main: #edf3fc;
+      --text-soft: #cdd9ec;
+      --text-muted: #a3b5d1;
+      --text-faint: #8da0c0;
+      --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* Top Bar */
+    header {
+      background: rgba(15, 28, 50, 0.96);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: linear-gradient(135deg, #4cc4f5, #4cc4f5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.75rem; color: var(--text-muted); display: block; font-family: var(--font-mono); }
+    .header-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .status-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-inset); border: 1px solid var(--border-color);
+      padding: 6px 14px; border-radius: 9999px;
+      font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-soft);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex: none; }
+    .status-badge.online .status-dot { background: var(--accent-green); }
+    .status-badge.loading .status-dot { background: var(--accent-amber); }
+    .status-badge.offline .status-dot { background: var(--accent-red); }
+    .status-badge.offline { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+
+    .icon-btn {
+      background: var(--bg-inset); border: 1px solid var(--border-color); color: var(--text-soft);
+      padding: 6px 12px; border-radius: 9999px; font-size: 0.72rem; font-family: var(--font-mono);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); color: #fff; }
+
+    /* Tabs */
+    .tabs-container { display: flex; justify-content: center; margin: 24px 16px 12px; }
+    .tab-pills {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      padding: 4px; border-radius: 12px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 8px 20px; border-radius: 8px; font-family: var(--font-sans);
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: #fff; }
+    .tab-count {
+      font-family: var(--font-mono); font-size: 0.7rem; padding: 1px 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    main { max-width: 1240px; width: 100%; margin: 0 auto; padding: 16px 24px 40px; flex: 1; }
+    .tab-content { display: none; animation: fadeIn 0.25s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; align-items: start; }
+    @media (max-width: 960px) { .panel-grid { grid-template-columns: 1fr; } header { padding: 12px 16px; } }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; position: relative; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .card-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; }
+    .section-label {
+      font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);
+      text-transform: uppercase; letter-spacing: 0.06em; margin: 18px 0 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-color); border-radius: 12px; padding: 32px 20px;
+      text-align: center; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease;
+      background: rgba(15, 28, 50, 0.5);
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: rgba(76, 196, 245, 0.06); }
+    .dropzone-icon { margin-bottom: 10px; color: var(--primary); display: flex; justify-content: center; }
+    .dropzone p { font-size: 0.9rem; color: var(--text-main); font-weight: 500; }
+    .dropzone small { display: block; color: var(--text-muted); font-size: 0.75rem; margin-top: 6px; }
+    .dropzone.compact { padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .dropzone.compact .dropzone-icon { margin: 0; }
+    .dropzone.compact small { display: none; }
+    .dropzone.compact p { font-size: 0.8rem; }
+
+    /* Queue strip */
+    .queue { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; }
+    .queue-item {
+      position: relative; flex: none; width: 60px; height: 60px; border-radius: 8px; padding: 0;
+      border: 2px solid var(--border-strong); background: var(--bg-inset); cursor: pointer; overflow: visible;
+    }
+    .queue-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
+    .queue-item.active { border-color: var(--accent-cyan); }
+    .queue-item .q-status {
+      position: absolute; left: 3px; bottom: 3px; font-size: 0.7rem; font-family: var(--font-mono);
+      padding: 1px 4px; border-radius: 4px; background: rgba(10, 13, 20, 0.85); color: var(--text-soft);
+    }
+    .queue-item.s-AI .q-status { color: #fca5a5; }
+    .queue-item.s-REAL .q-status { color: #6ee7b7; }
+    .queue-item.s-INCONCLUSIVE .q-status { color: #fcd34d; }
+    .queue-item.s-error .q-status { color: #fca5a5; }
+    .queue-item.s-running .q-status { color: #a5b4fc; }
+    .queue-remove {
+      position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%;
+      border: 1px solid var(--border-strong); background: var(--bg-raised); color: var(--text-soft);
+      font-size: 0.75rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .queue-remove:hover { background: var(--accent-red); color: #fff; border-color: var(--accent-red); }
+
+    .preview-container { margin-top: 14px; text-align: center; }
+    .preview-frame { position: relative; display: inline-block; max-width: 100%; }
+    .preview-image {
+      max-height: 240px; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color);
+      object-fit: contain; display: block; cursor: zoom-in;
+    }
+    .face-box { position: absolute; border: 2px solid var(--accent-cyan); border-radius: 4px; pointer-events: none; }
+    .face-box span {
+      position: absolute; left: -2px; top: -20px; font-family: var(--font-mono); font-size: 0.7rem; white-space: nowrap;
+      background: var(--accent-cyan); color: #04121a; padding: 1px 5px; border-radius: 3px 3px 0 0; font-weight: 700;
+    }
+    .preview-frame.dragover::after {
+      content: 'Drop to replace'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(76, 196, 245, 0.55); color: #fff; font-weight: 700; border-radius: 8px;
+    }
+    .file-info { margin-top: 8px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); word-break: break-all; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; justify-content: center; }
+    .btn-row.left { justify-content: flex-start; }
+
+    .btn-secondary {
+      background: var(--bg-raised); border: 1px solid var(--border-strong); color: var(--text-soft);
+      padding: 7px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; font-family: var(--font-sans);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s ease;
+    }
+    .btn-secondary:hover { background: var(--border-strong); color: #fff; }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary.danger:hover { background: rgba(239, 68, 68, 0.2); border-color: var(--accent-red); color: #fecaca; }
+    .btn-secondary.small { padding: 4px 9px; font-size: 0.7rem; }
+
+    /* Samples */
+    .samples-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+    .samples-row .lbl { font-size: 0.75rem; color: var(--text-muted); }
+    .sample-btn {
+      background: var(--bg-raised); border: 1px solid var(--border-strong); color: var(--text-soft);
+      padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-family: var(--font-sans);
+    }
+    .sample-btn:hover { background: var(--border-strong); color: #fff; }
+    select.sample-btn { max-width: 100%; }
+
+    /* Action buttons */
+    .action-row { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-analyze {
+      flex: 1; background: linear-gradient(135deg, #4cc4f5, #4f46e5); border: none; color: #fff;
+      padding: 14px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--font-sans);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .btn-analyze:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-cancel {
+      background: transparent; border: 1px solid var(--accent-red); color: #fca5a5; border-radius: 10px;
+      padding: 0 18px; font-weight: 700; cursor: pointer; font-family: var(--font-sans);
+    }
+    .btn-cancel:hover { background: rgba(239, 68, 68, 0.15); }
+    .progress { margin-top: 12px; height: 6px; background: var(--bg-raised); border-radius: 3px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0; background: var(--primary); transition: width 0.3s ease; }
+    .progress-label { margin-top: 6px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+    .kbd-hint { margin-top: 10px; font-size: 0.7rem; color: var(--text-faint); text-align: center; }
+    kbd {
+      font-family: var(--font-mono); font-size: 0.7rem; padding: 1px 5px; border-radius: 4px;
+      border: 1px solid var(--border-strong); background: var(--bg-inset); color: var(--text-soft);
+    }
+
+    /* Results */
+    .results-empty {
+      min-height: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--text-muted); text-align: center; border: 1px dashed var(--border-color); border-radius: 12px; padding: 24px;
+    }
+    .results-display { display: none; }
+    .results-toolbar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 4px; }
+    .stale-note {
+      font-size: 0.72rem; color: #fcd34d; background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+    }
+
+    /* Gauge */
+    .gauge-wrapper { display: flex; flex-direction: column; align-items: center; margin: 6px 0 16px; }
+    .gauge-svg { width: 260px; height: 150px; overflow: visible; }
+    .gauge-bg { fill: none; stroke: var(--bg-raised); stroke-width: 18; stroke-linecap: round; }
+    .gauge-band { fill: none; stroke: var(--accent-amber); stroke-width: 18; opacity: 0.18; }
+    .gauge-value { fill: none; stroke-width: 18; stroke-linecap: round; transition: stroke-dasharray 1s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.5s ease; }
+    .gauge-tick { stroke: var(--text-faint); stroke-width: 2; }
+    .gauge-end { font-family: var(--font-mono); font-size: 11px; fill: var(--text-faint); }
+    .gauge-needle { transform-origin: 120px 120px; transform-box: view-box; transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1); }
+    .gauge-score { font-size: 2rem; font-weight: 800; font-family: var(--font-mono); margin-top: -8px; }
+    .gauge-caption { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .verdict-badge { display: inline-block; padding: 6px 16px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; margin-top: 8px; text-align: center; }
+    .badge-fake { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--accent-red); color: #fca5a5; }
+    .badge-real { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent-green); color: #6ee7b7; }
+    .badge-unsure { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--accent-amber); color: #fcd34d; }
+
+    .result-meta { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-soft); }
+    .chip.rel-high { border-color: var(--accent-green); color: #6ee7b7; }
+    .chip.rel-medium { border-color: var(--accent-amber); color: #fcd34d; }
+    .chip.rel-low { border-color: var(--accent-red); color: #fca5a5; }
+    .chip.cached { border-color: var(--accent-cyan); color: #67e8f9; }
+    .chip.ai { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
+    .chip.human { border-color: rgba(16, 185, 129, 0.6); color: #6ee7b7; }
+    .warn-list { margin: 0; padding: 10px 12px 10px 28px; font-size: 0.75rem; color: #fcd34d; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; line-height: 1.5; }
+    .disclaimer { font-size: 0.75rem; color: var(--text-faint); line-height: 1.4; }
+    .signal-bar { display: grid; grid-template-columns: 150px 1fr 44px; gap: 8px; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+    .signal-bar .track { height: 6px; background: var(--bg-raised); border-radius: 3px; overflow: hidden; }
+    .signal-bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent-green), var(--accent-amber), var(--accent-red)); }
+
+    .findings { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .findings li {
+      font-size: 0.78rem; color: var(--text-soft); line-height: 1.45; padding: 7px 10px 7px 12px;
+      background: var(--bg-inset); border: 1px solid var(--border-color); border-left: 3px solid var(--primary); border-radius: 6px;
+    }
+    .summary-text { margin-top: 12px; font-size: 0.78rem; color: var(--text-soft); line-height: 1.5; font-family: var(--font-mono); }
+
+    /* Metrics */
+    .metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } }
+    .metric-card { background: var(--bg-inset); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+    .metric-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-family: var(--font-mono); }
+    .metric-value { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+    /* Heatmap compare */
+    .cam-controls { display: flex; gap: 6px; }
+    .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
+    .seg button { background: transparent; border: none; color: var(--text-muted); padding: 4px 10px; font-size: 0.7rem; font-family: var(--font-mono); cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--bg-raised); color: #fff; }
+    .cam-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--bg-inset); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); }
+    .cam-box { text-align: center; }
+    .cam-box img { width: 100%; height: 160px; object-fit: contain; border-radius: 6px; border: 1px solid var(--border-color); background: #05070b; }
+    .cam-box span { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; font-family: var(--font-mono); }
+    .wipe { position: relative; background: var(--bg-inset); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; }
+    .wipe-stage { position: relative; width: 100%; height: 260px; background: #05070b; border-radius: 6px; overflow: hidden; }
+    .wipe-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .wipe-stage .wipe-top { clip-path: inset(0 0 0 50%); }
+    .wipe-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--accent-cyan); pointer-events: none; }
+    .wipe input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--accent-cyan); }
+    .wipe-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+    .no-cam { font-size: 0.75rem; color: var(--text-muted); padding: 12px; border: 1px dashed var(--border-color); border-radius: 8px; text-align: center; }
+
+    /* Provenance */
+    .kv { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+    .kv th { text-align: left; font-weight: 500; color: var(--text-muted); font-family: var(--font-mono); padding: 6px 8px; width: 38%; vertical-align: top; }
+    .kv td { color: var(--text-soft); padding: 6px 8px; font-family: var(--font-mono); overflow-wrap: anywhere; }
+    .kv tr + tr { border-top: 1px solid var(--border-color); }
+    .kv-wrap { background: var(--bg-inset); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+    .hash { display: flex; gap: 8px; align-items: center; }
+    .hash code { flex: 1; font-size: 0.7rem; overflow-wrap: anywhere; }
+    .flag-ai { color: #fca5a5; font-weight: 700; }
+    .flag-ok { color: #6ee7b7; }
+
+    /* Text input */
+    .textarea-container { position: relative; }
+    textarea {
+      width: 100%; height: 240px; background: rgba(15, 28, 50, 0.7); border: 1px solid var(--border-color);
+      border-radius: 10px; color: var(--text-main); padding: 14px; font-family: var(--font-sans);
+      font-size: 0.9rem; resize: vertical; line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--primary); }
+    .textarea-container.dragover textarea { border-color: var(--primary); background: rgba(76, 196, 245, 0.08); }
+    .textarea-container.dragover::after {
+      content: 'Drop a .txt / .md file to load it'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; pointer-events: none; border-radius: 10px; background: rgba(76, 196, 245, 0.35);
+    }
+    .counter { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); flex-wrap: wrap; }
+    .counter .warn { color: #fcd34d; }
+    .counter .bad { color: #fca5a5; }
+    .counter .ok { color: #6ee7b7; }
+    .text-source { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; }
+
+    .token-display {
+      background: var(--bg-inset); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px;
+      font-size: 0.85rem; line-height: 1.8; max-height: 240px; overflow-y: auto;
+    }
+    .token-chip { padding: 2px 4px; border-radius: 3px; margin-right: 2px; }
+    .token-ai-high { background: rgba(239, 68, 68, 0.35); border-bottom: 2px solid var(--accent-red); font-weight: 600; }
+    .token-ai-med { background: rgba(245, 158, 11, 0.25); }
+    .token-human { background: transparent; }
+    .sentence-row { display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-color); line-height: 1.5; font-size: 0.82rem; }
+    .sentence-row:last-child { border-bottom: none; }
+    .sentence-score { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-align: right; padding-top: 2px; }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 8px; }
+    .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+    /* History */
+    .history-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .history-toolbar input[type=search] {
+      flex: 1; min-width: 180px; background: var(--bg-inset); border: 1px solid var(--border-color); color: var(--text-main);
+      border-radius: 8px; padding: 8px 12px; font-family: var(--font-sans); font-size: 0.8rem;
+    }
+    .history-toolbar input[type=search]:focus { outline: none; border-color: var(--primary); }
+    .history-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 700px) { .history-stats { grid-template-columns: repeat(2, 1fr); } }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+    table.history { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    table.history th { text-align: left; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 500; padding: 10px 12px; background: var(--bg-inset); }
+    table.history td { padding: 10px 12px; border-top: 1px solid var(--border-color); vertical-align: middle; color: var(--text-soft); }
+    table.history tr:hover td { background: var(--bg-card-hover); }
+    .h-item { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+    .h-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-color); flex: none; background: var(--bg-inset); }
+    .h-text-icon { width: 40px; height: 40px; border-radius: 6px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--bg-inset); border: 1px solid var(--border-color); color: var(--text-muted); font-family: var(--font-mono); font-size: 0.7rem; }
+    .h-name { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .h-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-faint); }
+    .h-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .pill { font-family: var(--font-mono); font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+    .pill.AI { color: #fca5a5; border-color: rgba(239, 68, 68, 0.6); }
+    .pill.REAL { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.6); }
+    .pill.INCONCLUSIVE { color: #fcd34d; border-color: rgba(245, 158, 11, 0.6); }
+
+    /* Toast */
+    #toastStack { position: fixed; right: 20px; bottom: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+    .toast {
+      background: #161b26; border: 1px solid var(--border-strong); color: var(--text-soft);
+      padding: 12px 14px; border-radius: 10px; font-size: 0.8rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      display: flex; gap: 10px; align-items: flex-start; animation: fadeIn 0.2s ease;
+    }
+    .toast.error { background: #1e1115; border-color: var(--accent-red); color: #fecaca; }
+    .toast.success { border-color: var(--accent-green); color: #a7f3d0; }
+    .toast .t-msg { flex: 1; line-height: 1.4; }
+    .toast button { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 0.72rem; }
+    .toast .t-close { border: none; font-size: 1rem; padding: 0 4px; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 5, 10, 0.75); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; padding: 22px; width: min(460px, 100%); max-height: 90vh; overflow: auto; }
+    .modal.wide { width: min(1100px, 100%); }
+    .modal h2 { font-size: 1rem; margin-bottom: 12px; }
+    .modal p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+    .modal input[type=password], .modal input[type=text] {
+      width: 100%; background: var(--bg-inset); border: 1px solid var(--border-color); color: var(--text-main);
+      border-radius: 8px; padding: 10px 12px; font-family: var(--font-mono); font-size: 0.8rem;
+    }
+    .modal img { max-width: 100%; max-height: 78vh; display: block; margin: 0 auto; border-radius: 8px; }
+    .shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 0.8rem; color: var(--text-soft); align-items: center; }
+
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top-color: #fff; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer { text-align: center; padding: 16px; font-size: 0.75rem; color: var(--text-faint); border-top: 1px solid var(--border-color); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ---------- Dashboard layer ---------- */
+    body { font-size: 16px; line-height: 1.5; padding-left: 248px;
+      background-image: linear-gradient(rgba(76,196,245,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(76,196,245,0.035) 1px, transparent 1px);
+      background-size: 32px 32px; }
+    h1, h2, h3, .card-title, .gauge-score, .metric-value { font-family: var(--font-display); }
+    header { position: fixed; inset: 0 auto 0 0; width: 248px; flex-direction: column; align-items: stretch; justify-content: flex-start;
+      gap: 28px; padding: 24px 16px; border-bottom: none; border-right: 1px solid var(--border-color); overflow-y: auto; }
+    .brand { padding: 0 8px; }
+    .brand-logo { background: var(--primary); }
+    .brand-logo svg { stroke: #08111f; }
+    .brand h1 { font-size: 1.35rem; }
+    .brand span { font-family: var(--font-sans); }
+    .tab-pills { flex-direction: column; background: none; border: none; padding: 0; flex-wrap: nowrap; }
+    .tab-btn { width: 100%; padding: 11px 12px; font-size: 0.92rem; gap: 12px; justify-content: flex-start; white-space: nowrap; }
+    .tab-btn:hover { background: var(--bg-raised); }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: #08111f; }
+    .tab-count { margin-left: auto; }
+    .tab-btn[aria-selected="true"] .tab-count { background: rgba(8,17,31,0.16); }
+    .header-status { margin-top: auto; flex-direction: column; align-items: stretch; }
+    .header-status .icon-btn { justify-content: center; font-family: var(--font-sans); border-radius: 8px; }
+    .status-badge { border-radius: 8px; font-family: var(--font-sans); font-size: 0.75rem; }
+    main { max-width: 1180px; padding: 32px 32px 48px; }
+
+    .table-wrap { position: relative; }
+    .summary-text, .signal-bar, .kv th, .h-sub { font-family: var(--font-sans); }
+    .page-head h2 { font-size: 1.9rem; letter-spacing: -0.02em; line-height: 1.2; }
+    .page-head p { color: var(--text-muted); margin-top: 4px; max-width: 65ch; }
+    .panel-grid { margin-top: 24px; }
+    .card { border-radius: 14px; }
+    .card-title { font-size: 1.15rem; }
+    .card-subtitle { font-size: 0.85rem; }
+    .section-label { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--text-main); text-transform: none; letter-spacing: 0; margin-top: 24px; }
+    .metric-label, table.history th, .gauge-caption { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 0.78rem; }
+    .metric-card { padding: 12px 14px; }
+    .metric-value { font-size: 1.3rem; }
+    .gauge-score { font-size: 2.6rem; margin-top: 0; }
+    .verdict-badge { font-size: 1rem; letter-spacing: 0; }
+    .chip, .pill { font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0; }
+    .dropzone { padding: 44px 20px; }
+    .dropzone.compact { padding: 12px 16px; }
+    .btn-analyze { background: var(--primary); color: #08111f; }
+    .btn-analyze:hover { background: var(--primary-hover); transform: none; }
+    .btn-analyze .spinner { border-color: rgba(8,17,31,0.3); border-top-color: #08111f; }
+    .btn-secondary, .sample-btn { font-size: 0.8rem; }
+    textarea { font-size: 0.95rem; }
+    footer { font-size: 0.8rem; padding: 20px 32px; }
+
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center; padding: 40px;
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; margin-bottom: 20px; }
+    .hero h2 { font-size: clamp(2rem, 3.4vw, 2.9rem); line-height: 1.08; letter-spacing: -0.025em; }
+    .hero p { color: var(--text-soft); margin-top: 16px; max-width: 48ch; font-size: 1.02rem; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .hero-actions .btn-analyze { flex: none; padding: 14px 24px; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border-strong); color: var(--text-main); border-radius: 10px;
+      padding: 14px 24px; font: 700 0.95rem var(--font-sans); cursor: pointer; }
+    .btn-ghost:hover { background: var(--bg-raised); }
+    .hero-art { width: 100%; height: auto; max-height: 280px; }
+    .scanline { animation: scan 3.5s ease-in-out 2 alternate; }
+    @keyframes scan { to { transform: translateY(140px); } }
+
+    .ov-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: start; }
+    .split { display: flex; gap: 2px; height: 18px; border-radius: 4px; overflow: hidden; background: var(--bg-raised); }
+    .split span { flex-basis: 0; min-width: 6px; }
+    .split-legend, .recent { list-style: none; }
+    .split-legend { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; }
+    .split-legend li { display: flex; align-items: center; gap: 10px; color: var(--text-soft); }
+    .split-legend i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+    .split-legend b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .recent li + li { border-top: 1px solid var(--border-color); }
+    .recent button { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left;
+      background: none; border: none; color: var(--text-main); font-family: var(--font-sans); font-size: 0.85rem; padding: 10px 4px; cursor: pointer; }
+    .recent button:hover { background: var(--bg-card-hover); }
+    .recent .h-name { max-width: none; }
+    .recent-empty { color: var(--text-muted); font-size: 0.85rem; padding: 16px 0; }
+
+    @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; padding: 28px; } .hero-art { display: none; } .ov-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      body { padding-left: 0; }
+      header { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border-color); gap: 14px; padding: 14px 16px; }
+      .tab-pills { display: grid; grid-template-columns: 1fr 1fr; }
+      .header-status { margin-top: 0; flex-direction: row; justify-content: flex-start; }
+      main { padding: 20px 16px 32px; }
+    }
+    @media print { body { padding-left: 0; background-image: none; } .page-head { display: none; } }
+
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; color: #000; }
+      header, .tabs-container, footer, #toastStack, .no-print, .results-toolbar, .input-card, .cam-controls, .wipe input { display: none !important; }
+      main { max-width: none; padding: 0; }
+      .panel-grid { display: block; }
+      .card { border: none; background: #fff; padding: 0; }
+      .print-only { display: block; margin-bottom: 12px; font-size: 0.8rem; }
+      .metric-card, .findings li, .kv-wrap, .token-display, .cam-comparison, .wipe, .warn-list { background: #fff !important; color: #000 !important; border-color: #bbb !important; }
+      .metric-label, .gauge-caption, .section-label, .kv th, .disclaimer { color: #333 !important; }
+      .kv td, .summary-text, .findings li, .chip { color: #000 !important; }
+      .token-display { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Sentinel</h1>
+        <span>AI content forensics</span>
+      </div>
+    </div>
+
+    <nav>
+    <div class="tab-pills" role="tablist" aria-label="Sections" aria-orientation="vertical">
+      <button class="tab-btn" role="tab" id="tabbtn-overview" aria-controls="overview-tab" aria-selected="true" data-tab="overview-tab" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Overview
+      </button>
+      <button class="tab-btn" role="tab" id="tabbtn-image" aria-controls="image-tab" aria-selected="false" data-tab="image-tab" type="button" tabindex="-1">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+        </svg>
+        Check an image
+      </button>
+      <button class="tab-btn" role="tab" id="tabbtn-text" aria-controls="text-tab" aria-selected="false" data-tab="text-tab" type="button" tabindex="-1">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>
+        </svg>
+        Check text
+      </button>
+      <button class="tab-btn" role="tab" id="tabbtn-history" aria-controls="history-tab" aria-selected="false" data-tab="history-tab" type="button" tabindex="-1">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/>
+        </svg>
+        Case history <span class="tab-count" id="historyCount">0</span>
+      </button>
+    </div>
+    </nav>
+
+    <div class="header-status">
+      <button class="icon-btn" id="btnApiKey" type="button" hidden title="Set the API key required by this server">API key</button>
+      <button class="icon-btn" id="btnShortcuts" type="button" title="Keyboard shortcuts (?)">Shortcuts <kbd>?</kbd></button>
+      <div class="status-badge loading" id="telemetryBadge" role="status" aria-live="polite">
+        <div class="status-dot"></div>
+        <span id="telemetryText">Connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview-tab" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-overview">
+      <div class="hero">
+        <div class="hero-copy">
+          <h2>Was this made by a person or by AI?</h2>
+          <p>Sentinel examines images and writing, estimates how likely each is AI-generated, and shows the evidence behind that estimate.</p>
+          <div class="hero-actions">
+            <button class="btn-analyze" type="button" data-goto="image-tab">Check an image</button>
+            <button class="btn-ghost" type="button" data-goto="text-tab">Check text</button>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 360 250" role="img" aria-label="Illustration: a portrait being scanned, with its signal analysis alongside">
+          <rect x="18" y="20" width="190" height="210" rx="14" fill="#0f1c32" stroke="#365486"/>
+          <g fill="none" stroke="#365486">
+            <path d="M18 72H208M18 125H208M18 178H208M65 20V230M113 20V230M160 20V230" opacity=".45"/>
+          </g>
+          <g fill="none" stroke="#cdd9ec" stroke-width="2" stroke-linecap="round">
+            <ellipse cx="113" cy="112" rx="48" ry="62"/>
+            <path d="M89 100h14M123 100h14M113 108v22l-7 5M96 150q17 11 34 0"/>
+            <path d="M52 230q8-40 40-48M174 230q-8-40-40-48"/>
+          </g>
+          <g stroke="#4cc4f5" stroke-width="3" fill="none">
+            <path d="M32 52V34H50M176 34h18v18M194 198v18h-18M50 216H32v-18"/>
+          </g>
+          <rect class="scanline" x="28" y="60" width="170" height="2" fill="#4cc4f5"/>
+          <circle cx="137" cy="100" r="15" fill="none" stroke="#e8a33a" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M152 100H240" stroke="#e8a33a" stroke-width="1.5" fill="none"/>
+          <rect x="240" y="62" width="102" height="76" rx="10" fill="#13213a" stroke="#365486"/>
+          <g fill="#4cc4f5">
+            <rect x="252" y="106" width="8" height="20"/><rect x="266" y="94" width="8" height="32"/>
+            <rect x="280" y="76" width="8" height="50"/><rect x="294" y="100" width="8" height="26"/>
+            <rect x="308" y="88" width="8" height="38"/><rect x="322" y="112" width="8" height="14"/>
+          </g>
+          <rect x="240" y="154" width="102" height="76" rx="10" fill="#13213a" stroke="#365486"/>
+          <g stroke="#a3b5d1" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M254 174h74M254 190h56M254 206h68"/>
+          </g>
+          <path d="M254 190h30" stroke="#f0616d" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="history-stats" id="ovStats"></div>
+
+      <div class="ov-grid">
+        <div class="card">
+          <h3 class="card-title">Verdicts so far</h3>
+          <div class="card-subtitle">All checks saved in this browser</div>
+          <div class="split" id="ovSplit"></div>
+          <ul class="split-legend" id="ovLegend"></ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Recent cases</h3>
+          <div class="card-subtitle">Select one to reopen its report</div>
+          <ul class="recent" id="ovRecent"></ul>
+        </div>
+      </div>
+    </section>
+    <!-- ================= IMAGE FORENSICS TAB ================= -->
+    <section id="image-tab" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-image">
+      <div class="page-head"><h2>Check an image</h2><p>Add a photo to see how likely it is AI-generated and which signals say so.</p></div>
+      <div class="panel-grid">
+        <div class="card input-card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+            </svg>
+            Your image
+          </div>
+          <div class="card-subtitle">Upload one or many images. Drag &amp; drop, browse, or paste from clipboard (<kbd>Ctrl</kbd>+<kbd>V</kbd>).</div>
+
+          <div class="dropzone" id="imageDropzone" role="button" tabindex="0" aria-label="Add images: drop files here or press Enter to browse">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+            </div>
+            <p id="dropzoneText">Drag and drop images here, or click to browse</p>
+            <small id="dropzoneLimits">PNG, JPG, WEBP, BMP, GIF, TIFF · up to 15 MB each · multiple files allowed</small>
+          </div>
+          <input type="file" id="imageFileInput" accept="image/*,.ppm,.tif,.tiff" multiple hidden />
+          <input type="file" id="imageReplaceInput" accept="image/*,.ppm,.tif,.tiff" hidden />
+
+          <div class="queue" id="imageQueue" role="list" aria-label="Image queue" hidden></div>
+
+          <div class="preview-container" id="previewContainer" hidden>
+            <div class="preview-frame" id="previewFrame">
+            </div>
+            <div class="file-info" id="fileInfo"></div>
+            <div class="btn-row">
+              <button class="btn-secondary" id="btnReplaceImage" type="button" title="Swap this image for another file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+                Replace / Re-upload
+              </button>
+              <button class="btn-secondary" id="btnAddMore" type="button">+ Add more</button>
+              <button class="btn-secondary danger" id="btnRemoveImage" type="button">Remove</button>
+              <button class="btn-secondary danger" id="btnClearQueue" type="button" hidden>Clear all</button>
+            </div>
+          </div>
+
+          <div class="samples-row">
+            <span class="lbl">Try a sample:</span>
+            <button class="sample-btn" type="button" data-sample="real">Sample with camera metadata</button>
+            <button class="sample-btn" type="button" data-sample="fake">Sample with AI generator tag</button>
+          </div>
+
+          <div class="action-row">
+            <button class="btn-analyze" id="btnAnalyzeImage" type="button">
+              <span id="btnImgText">Analyze image</span>
+            </button>
+            <button class="btn-cancel" id="btnCancelImage" type="button" hidden>Cancel</button>
+          </div>
+          <div id="batchProgress" hidden>
+            <div class="progress"><div id="batchProgressBar"></div></div>
+            <div class="progress-label" id="batchProgressLabel"></div>
+          </div>
+          <div class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> analyze · <kbd>Ctrl</kbd>+<kbd>V</kbd> paste image · <kbd>Esc</kbd> cancel</div>
+        </div>
+
+        <div class="card" id="imageResultCard">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="6" y2="12"/><line x1="12" x2="18.5" y1="12" y2="8.5"/>
+            </svg>
+            Result
+          </div>
+          <div class="card-subtitle">Likelihood, evidence and file details</div>
+          <div class="print-only" id="imgPrintHeader"></div>
+
+          <div class="results-empty" id="imageResultsEmpty">
+            <svg width="120" height="90" viewBox="0 0 120 90" fill="none" stroke="#365486" stroke-width="2" aria-hidden="true">
+              <rect x="14" y="10" width="76" height="62" rx="8"/><circle cx="34" cy="30" r="7"/><path d="m18 66 24-22 16 15 12-11 18 18"/>
+              <circle cx="86" cy="58" r="17" fill="#13213a" stroke="#4cc4f5"/><path d="m98 70 12 12" stroke="#4cc4f5" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <p style="margin-top: 12px; font-size: 0.85rem;" id="imageEmptyText">No image submitted for forensic analysis yet.</p>
+          </div>
+
+          <div class="results-display" id="imageResultsDisplay" aria-live="polite">
+            <div class="results-toolbar">
+              <button class="btn-secondary small" type="button" id="btnReanalyzeImage" title="Run the scan again on this image">Re-analyze</button>
+              <button class="btn-secondary small" type="button" id="btnCopyImage">Copy summary</button>
+              <button class="btn-secondary small" type="button" id="btnJsonImage">Download JSON</button>
+              <button class="btn-secondary small" type="button" id="btnPrintImage">Print / PDF</button>
+            </div>
+            <div class="stale-note" id="imgStaleNote" hidden></div>
+            <div class="gauge-wrapper" id="imgGauge"></div>
+
+            <div class="section-label">Signal measurements</div>
+            <div class="metrics-row" id="imgMetrics"></div>
+
+            <div class="section-label">
+              <span>Where the model looked</span>
+              <span class="cam-controls seg" role="group" aria-label="Heatmap view">
+                <button type="button" data-camview="wipe" aria-pressed="true">Slider</button>
+                <button type="button" data-camview="side" aria-pressed="false">Side by side</button>
+              </span>
+            </div>
+            <div id="camArea"></div>
+
+            <div class="section-label">Key findings</div>
+            <ul class="findings" id="imgFindings"></ul>
+
+            <div class="section-label">File details and provenance</div>
+            <div class="kv-wrap"><table class="kv" id="imgProvenance"></table></div>
+
+            <p class="summary-text" id="imgSummaryText"></p>
+            <div id="imgMeta" class="result-meta"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEXT FORENSICS TAB ================= -->
+    <section id="text-tab" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-text">
+      <div class="page-head"><h2>Check text</h2><p>Paste writing to see how likely a language model produced it.</p></div>
+      <div class="panel-grid">
+        <div class="card input-card">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" aria-hidden="true">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            Your text
+          </div>
+          <div class="card-subtitle">Paste text, or upload / drop a .txt, .md, .csv, .json, .html or .log file.</div>
+
+          <div class="btn-row left" style="margin: 0 0 10px;">
+            <button class="btn-secondary" type="button" id="btnUploadText">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span id="btnUploadTextLabel">Upload file</span>
+            </button>
+            <button class="btn-secondary" type="button" id="btnPasteText">Paste</button>
+            <button class="btn-secondary danger" type="button" id="btnClearText">Clear</button>
+          </div>
+          <input type="file" id="textFileInput" accept=".txt,.md,.markdown,.csv,.json,.html,.htm,.log,.rtf,text/*" hidden />
+
+          <div class="textarea-container" id="textDropArea">
+            <label for="textInput" class="sr-only">Text to analyze</label>
+            <textarea id="textInput" placeholder="Paste an article, essay, or LLM-generated text here (40+ words recommended)..."></textarea>
+          </div>
+          <div class="counter" aria-live="polite">
+            <span id="textCounter">0 words · 0 chars</span>
+            <span id="textHint"></span>
+          </div>
+          <div class="text-source" id="textSource" hidden></div>
+
+          <div class="samples-row">
+            <span class="lbl">Try a sample:</span>
+            <button class="sample-btn" type="button" data-text-sample="human_essay">Human history essay</button>
+            <button class="sample-btn" type="button" data-text-sample="human_chat">Casual chat</button>
+            <button class="sample-btn" type="button" data-text-sample="human_dev">Developer debug log</button>
+            <button class="sample-btn" type="button" data-text-sample="ai_essay">ChatGPT-style essay</button>
+            <button class="sample-btn" type="button" data-text-sample="ai_marketing">Corporate cliché</button>
+            <select class="sample-btn" id="benchmarkSelect" aria-label="More benchmark samples" hidden>
+              <option value="">More benchmarks…</option>
+            </select>
+          </div>
+
+          <div class="action-row">
+            <button class="btn-analyze" id="btnAnalyzeText" type="button">
+              <span id="btnTextText">Analyze text</span>
+            </button>
+            <button class="btn-cancel" id="btnCancelText" type="button" hidden>Cancel</button>
+          </div>
+          <div class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> analyze · <kbd>Esc</kbd> cancel</div>
+        </div>
+
+        <div class="card" id="textResultCard">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="6" y2="12"/><line x1="12" x2="18.5" y1="12" y2="8.5"/>
+            </svg>
+            Result
+          </div>
+          <div class="card-subtitle">Likelihood, writing signals and highlighted words</div>
+          <div class="print-only" id="txtPrintHeader"></div>
+
+          <div class="results-empty" id="textResultsEmpty">
+            <svg width="120" height="90" viewBox="0 0 120 90" fill="none" stroke="#365486" stroke-width="2" aria-hidden="true">
+              <rect x="22" y="6" width="60" height="76" rx="8"/><path d="M34 24h36M34 36h28M34 48h34M34 60h20" stroke-linecap="round"/>
+              <circle cx="82" cy="58" r="17" fill="#13213a" stroke="#4cc4f5"/><path d="m94 70 12 12" stroke="#4cc4f5" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <p style="margin-top: 12px; font-size: 0.85rem;">No text submitted for analysis yet.</p>
+          </div>
+
+          <div class="results-display" id="textResultsDisplay" aria-live="polite">
+            <div class="results-toolbar">
+              <button class="btn-secondary small" type="button" id="btnReanalyzeText">Re-analyze</button>
+              <button class="btn-secondary small" type="button" id="btnCopyText">Copy summary</button>
+              <button class="btn-secondary small" type="button" id="btnJsonText">Download JSON</button>
+              <button class="btn-secondary small" type="button" id="btnPrintText">Print / PDF</button>
+            </div>
+            <div class="stale-note" id="txtStaleNote" hidden>The text was edited after this analysis. Re-analyze to refresh.</div>
+            <div class="gauge-wrapper" id="txtGauge"></div>
+
+            <div class="section-label">Writing measurements</div>
+            <div class="metrics-row" id="txtMetrics"></div>
+
+            <div class="section-label">Style cues</div>
+            <div class="chip-row" id="txtCues"></div>
+
+            <div class="section-label">
+              <span id="heatmapLabel">Highlighted words</span>
+              <span class="seg" role="group" aria-label="Heatmap granularity">
+                <button type="button" data-tokview="tokens" aria-pressed="true">Words</button>
+                <button type="button" data-tokview="sentences" aria-pressed="false">Sentences</button>
+              </span>
+            </div>
+            <div class="token-display" id="tokenHeatmap"></div>
+            <div class="legend">
+              <span><i style="background: rgba(239,68,68,0.5)"></i>high AI salience (&gt;70%)</span>
+              <span><i style="background: rgba(245,158,11,0.35)"></i>medium (40–70%)</span>
+              <span><i style="background: var(--bg-raised)"></i>human-like</span>
+            </div>
+
+            <div class="section-label">Key indicators</div>
+            <ul class="findings" id="txtFindings"></ul>
+
+            <p class="summary-text" id="txtSummaryText"></p>
+            <div id="txtMeta" class="result-meta"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY TAB ================= -->
+    <section id="history-tab" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-history">
+      <div class="page-head"><h2>Case history</h2><p>Search, reopen and export earlier checks.</p></div>
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-subtitle">Every analysis is kept in this browser only (localStorage, newest 50). Open one to restore its full report.</div>
+
+        <div class="history-stats" id="historyStats"></div>
+
+        <div class="history-toolbar">
+          <label for="historySearch" class="sr-only">Search history</label>
+          <input type="search" id="historySearch" placeholder="Search by name, text, verdict or SHA-256…" />
+          <span class="seg" role="group" aria-label="Filter by type">
+            <button type="button" data-hfilter="all" aria-pressed="true">All</button>
+            <button type="button" data-hfilter="image" aria-pressed="false">Images</button>
+            <button type="button" data-hfilter="text" aria-pressed="false">Text</button>
+          </span>
+          <button class="btn-secondary" type="button" id="btnExportCsv">Export CSV</button>
+          <button class="btn-secondary" type="button" id="btnExportHistoryJson">Export JSON</button>
+          <button class="btn-secondary danger" type="button" id="btnClearHistory">Clear history</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="history">
+            <thead>
+              <tr><th>When</th><th>Item</th><th>Verdict</th><th>AI likelihood</th><th>Reliability</th><th><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <div class="results-empty" id="historyEmpty" style="min-height: 160px; margin-top: 16px;">
+          <p style="font-size: 0.85rem;">No analyses yet. Results appear here automatically.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Automated detection is probabilistic and is not proof of origin. Uploaded files are analysed in memory and are not stored by the server.</footer>
+
+  <div id="toastStack" aria-live="assertive"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ------------------------------------------------------------------ config & state
+    const DEFAULT_CONFIG = {
+      max_upload_bytes: 15 * 1024 * 1024, max_text_chars: 30000, min_text_chars: 5,
+      reliable_min_words: 40, reliable_min_image_px: 224,
+      allowed_image_formats: ['BMP', 'GIF', 'JPEG', 'PNG', 'PPM', 'TIFF', 'WEBP'],
+      auth_required: false, thresholds: { uncertain_low: 0.35, ai_cutoff: { text: 0.70, image: 0.65 } }
+    };
+    const IMAGE_EXT = /\.(png|jpe?g|jfif|webp|bmp|gif|tiff?|ppm)$/i;
+    const TEXT_EXT = /\.(txt|md|markdown|csv|json|html?|log|rtf)$/i;
+    const MAX_QUEUE = 25;
+    const MAX_TEXT_FILE_BYTES = 2 * 1024 * 1024;
+    const HISTORY_KEY = 'forensics_history_v1';
+    const HISTORY_MAX = 50;
+    const REQUEST_TIMEOUT_MS = 180000;
+
+    let config = { ...DEFAULT_CONFIG };
+    let apiKey = sessionStorage.getItem('forensics_api_key') || '';
+
+    const imageState = { queue: [], activeId: null, running: false, controller: null, camView: 'wipe' };
+    const textState = { result: null, analyzedText: null, source: null, running: false, controller: null, view: 'tokens' };
+    let history = loadHistory();
+    let historyFilter = 'all';
+    let seq = 0;
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+    // ------------------------------------------------------------------ utilities
+    function fmtBytes(n) {
+      if (!Number.isFinite(n)) return '?';
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+    function fmtNum(v, digits = 3) {
+      if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+      if (Math.abs(v) >= 1000) return v.toFixed(0);
+      return String(Number(v.toFixed(digits)));
+    }
+    function pct(v) { return Math.round((Number(v) || 0) * 100) + '%'; }
+    function timeAgo(ts) {
+      const s = Math.round((Date.now() - ts) / 1000);
+      if (s < 60) return 'just now';
+      if (s < 3600) return Math.round(s / 60) + ' min ago';
+      if (s < 86400) return Math.round(s / 3600) + ' h ago';
+      return new Date(ts).toLocaleDateString();
+    }
+    function countWords(t) { const m = t.trim().match(/\S+/g); return m ? m.length : 0; }
+    function aiProbOf(data) { return Number((data.probabilities || {}).AI_Generated) || 0; }
+    function safeFilePart(s) { return String(s || 'report').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 60); }
+
+    function download(filename, content, type) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = el('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); toast('Copied to clipboard.', 'success'); }
+      catch (_) {
+        const ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Copied to clipboard.', 'success'); } catch (e) { toast('Copy failed: clipboard unavailable.', 'error'); }
+        ta.remove();
+      }
+    }
+
+    // ------------------------------------------------------------------ toasts & modals
+    function toast(msg, kind = 'info', action = null, ms = 6000) {
+      const t = el('div', 'toast ' + kind);
+      t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      t.appendChild(el('div', 't-msg', msg));
+      if (action) {
+        const b = el('button', null, action.label); b.type = 'button';
+        b.addEventListener('click', () => { t.remove(); action.fn(); });
+        t.appendChild(b);
+      }
+      const x = el('button', 't-close', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Dismiss');
+      x.addEventListener('click', () => t.remove());
+      t.appendChild(x);
+      const stack = $('toastStack');
+      stack.appendChild(t);
+      while (stack.children.length > 4) stack.firstChild.remove();
+      if (ms) setTimeout(() => t.remove(), action ? ms * 1.6 : ms);
+    }
+    const showError = (msg, action) => toast(msg, 'error', action);
+
+    let openModalEl = null;
+    let lastFocus = null;
+    function openModal(build, wide = false) {
+      closeModal();
+      lastFocus = document.activeElement;
+      const back = el('div', 'modal-backdrop');
+      const box = el('div', 'modal' + (wide ? ' wide' : ''));
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      build(box);
+      back.appendChild(box);
+      back.addEventListener('mousedown', (e) => { if (e.target === back) closeModal(); });
+      document.body.appendChild(back);
+      openModalEl = back;
+      const f = box.querySelector('input, button, [tabindex]'); if (f) f.focus();
+    }
+    function closeModal() {
+      if (openModalEl) { openModalEl.remove(); openModalEl = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+    }
+
+    function promptApiKey(reason) {
+      return new Promise((resolve) => {
+        openModal((box) => {
+          box.appendChild(el('h2', null, 'API key required'));
+          box.appendChild(el('p', null, reason || 'This server requires an X-API-Key. The key is kept for this browser tab only (sessionStorage).'));
+          const input = el('input'); input.type = 'password'; input.placeholder = 'Enter API key'; input.value = apiKey; input.autocomplete = 'off';
+          box.appendChild(input);
+          const row = el('div', 'btn-row');
+          const save = el('button', 'btn-secondary', 'Save key'); save.type = 'button';
+          const cancel = el('button', 'btn-secondary', 'Cancel'); cancel.type = 'button';
+          const finish = (ok) => {
+            if (ok) { apiKey = input.value.trim(); if (apiKey) sessionStorage.setItem('forensics_api_key', apiKey); else sessionStorage.removeItem('forensics_api_key'); }
+            closeModal(); resolve(ok && !!apiKey);
+          };
+          save.addEventListener('click', () => finish(true));
+          cancel.addEventListener('click', () => finish(false));
+          input.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(true); });
+          row.append(save, cancel); box.appendChild(row);
+        });
+      });
+    }
+
+    function showShortcuts() {
+      openModal((box) => {
+        box.appendChild(el('h2', null, 'Keyboard shortcuts'));
+        const list = el('div', 'shortcut-list');
+        [['Ctrl / ⌘ + Enter', 'Analyze current tab (all queued images on the image tab)'],
+         ['Ctrl / ⌘ + V', 'Paste an image from the clipboard into the queue (image tab)'],
+         ['Esc', 'Cancel running analysis / close dialog'],
+         ['Alt + 1 / 2 / 3 / 4', 'Switch to Overview / Image / Text / History'],
+         ['← / →', 'Move between tabs or queued images when focused'],
+         ['Delete', 'Remove the selected queued image (when the queue is focused)'],
+         ['?', 'Show this help']].forEach(([k, d]) => { list.appendChild(el('kbd', null, k)); list.appendChild(el('span', null, d)); });
+        box.appendChild(list);
+        const row = el('div', 'btn-row'); const c = el('button', 'btn-secondary', 'Close'); c.type = 'button';
+        c.addEventListener('click', closeModal); row.appendChild(c); box.appendChild(row);
+      });
+    }
+
+    function showImageLarge(src, title) {
+      if (!src) return;
+      openModal((box) => {
+        box.appendChild(el('h2', null, title || 'Image'));
+        const img = el('img'); img.src = src; img.alt = title || 'Enlarged image'; box.appendChild(img);
+        const row = el('div', 'btn-row'); const c = el('button', 'btn-secondary', 'Close'); c.type = 'button';
+        c.addEventListener('click', closeModal); row.appendChild(c); box.appendChild(row);
+      }, true);
+    }
+
+    // ------------------------------------------------------------------ API layer
+    async function apiFetch(path, options = {}, controller = null, retriedAuth = false) {
+      const ctrl = controller || new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+      const headers = new Headers(options.headers || {});
+      if (apiKey) headers.set('X-API-Key', apiKey);
+      let resp;
+      try {
+        resp = await fetch(path, { ...options, headers, signal: ctrl.signal });
+      } catch (e) {
+        if (timedOut) throw new Error('Request timed out after ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + ' s.');
+        if (e.name === 'AbortError') { const c = new Error('Cancelled.'); c.cancelled = true; throw c; }
+        throw new Error('Network error: the forensics server is unreachable.');
+      } finally { clearTimeout(timer); }
+      if (resp.status === 401 && !retriedAuth) {
+        const ok = await promptApiKey('The server rejected the request (401). Enter a valid API key to continue.');
+        if (ok) return apiFetch(path, options, controller, true);
+      }
+      if (!resp.ok) {
+        let detail = resp.statusText;
+        try {
+          const j = await resp.json();
+          const d = j.detail != null ? j.detail : j.error;
+          detail = typeof d === 'string' ? d : (Array.isArray(d) ? d.map(x => x.msg || JSON.stringify(x)).join('; ') : JSON.stringify(d));
+        } catch (_) {}
+        const err = new Error(resp.status + ': ' + detail);
+        err.status = resp.status;
+        err.retryable = resp.status === 429 || resp.status >= 500;
+        throw err;
+      }
+      return resp.json();
+    }
+
+    async function loadConfig() {
+      try {
+        const c = await (await fetch('/config')).json();
+        config = { ...DEFAULT_CONFIG, ...c, thresholds: { ...DEFAULT_CONFIG.thresholds, ...(c.thresholds || {}) } };
+      } catch (_) { /* older server: keep defaults */ }
+      $('dropzoneLimits').textContent = (config.allowed_image_formats || []).join(', ') + ' · up to ' + fmtBytes(config.max_upload_bytes) + ' each · up to ' + MAX_QUEUE + ' files';
+      $('btnApiKey').hidden = !config.auth_required;
+      buildGauge('imgGauge', 'image');
+      buildGauge('txtGauge', 'text');
+      updateTextCounter();
+    }
+
+    async function pollHealth() {
+      const badge = $('telemetryBadge'), txt = $('telemetryText');
+      try {
+        const h = await (await fetch('/health', { cache: 'no-store' })).json();
+        const detectorFlags = [h.pretrained_image_detector_loaded, h.learned_text_detector_loaded, h.face_specialist_loaded].filter(v => v !== undefined);
+        const models = detectorFlags.filter(Boolean).length;
+        badge.className = 'status-badge ' + (h.models_ready ? 'online' : 'loading');
+        txt.textContent = (h.models_ready ? 'Online' : 'Loading models') + ' · ' + String(h.hardware_acceleration || 'cpu').toUpperCase() + ' · ' + models + '/' + detectorFlags.length + ' detectors';
+        badge.title = 'Version ' + h.version + '\nImage detector ensemble: ' + (h.pretrained_image_detector_loaded ? 'loaded' : 'missing') +
+          '\nLearned text detector: ' + (h.learned_text_detector_loaded ? 'loaded' : 'missing') +
+          '\nFace specialist (Grad-CAM): ' + (h.face_specialist_loaded ? 'loaded' : 'missing') +
+          '\nCached results: ' + (h.cache_entries ?? 0) + (h.auth_required ? '\nAPI key required' : '');
+        if (h.auth_required) $('btnApiKey').hidden = false;
+      } catch (_) {
+        badge.className = 'status-badge offline';
+        txt.textContent = 'Server offline';
+        badge.title = 'The /health endpoint did not respond.';
+      }
+    }
+
+    // ------------------------------------------------------------------ gauge (AI likelihood scale)
+    function arcPoint(f, r = 90) { const a = Math.PI * (1 - f); return [120 + r * Math.cos(a), 120 - r * Math.sin(a)]; }
+    function buildGauge(containerId, modality) {
+      const box = $(containerId);
+      const low = config.thresholds.uncertain_low;
+      const cut = (config.thresholds.ai_cutoff || {})[modality] || 0.65;
+      const [lx, ly] = arcPoint(low), [cx, cy] = arcPoint(cut);
+      const tick = (f) => { const [x1, y1] = arcPoint(f, 76), [x2, y2] = arcPoint(f, 104); return `<line class="gauge-tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; };
+      box.innerHTML = `
+        <svg class="gauge-svg" viewBox="0 0 240 140" role="img" aria-label="AI likelihood gauge">
+          <path class="gauge-bg" d="M 30 120 A 90 90 0 0 1 210 120" />
+          <path class="gauge-band" d="M ${lx.toFixed(1)} ${ly.toFixed(1)} A 90 90 0 0 1 ${cx.toFixed(1)} ${cy.toFixed(1)}" />
+          <path class="gauge-value g-arc" d="M 30 120 A 90 90 0 0 1 210 120" stroke="#34c9a0" stroke-dasharray="0 283" />
+          ${tick(low)}${tick(cut)}
+          <text class="gauge-end" x="14" y="138">Real</text><text class="gauge-end" x="204" y="138">AI</text>
+          <polygon class="gauge-needle g-needle" points="117,120 123,120 120,40" fill="#f1f5f9" style="transform: rotate(-90deg)" />
+          <circle cx="120" cy="120" r="8" fill="#4cc4f5" />
+        </svg>
+        <div class="gauge-score g-score">0%</div>
+        <div class="gauge-caption">AI likelihood · amber band = inconclusive</div>
+        <div class="verdict-badge badge-unsure g-badge">—</div>`;
+    }
+    function updateGauge(containerId, aiProb, verdict) {
+      const box = $(containerId);
+      const p = Math.max(0, Math.min(1, aiProb));
+      const arc = box.querySelector('.g-arc');
+      arc.style.strokeDasharray = `${(p * 283).toFixed(1)} 283`;
+      arc.style.stroke = verdict === 'AI' ? '#f0616d' : verdict === 'REAL' ? '#34c9a0' : '#e8a33a';
+      box.querySelector('.g-needle').style.transform = `rotate(${-90 + p * 180}deg)`;
+      box.querySelector('.g-score').textContent = (p * 100).toFixed(1) + '%';
+    }
+    function renderVerdict(containerId, data, texts) {
+      const badge = $(containerId).querySelector('.g-badge');
+      badge.className = 'verdict-badge g-badge ' + (data.verdict === 'AI' ? 'badge-fake' : data.verdict === 'REAL' ? 'badge-real' : 'badge-unsure');
+      badge.textContent = texts[data.verdict] || texts.INCONCLUSIVE;
+    }
+
+    function renderMeta(containerId, data) {
+      const box = $(containerId);
+      box.textContent = '';
+      const row = el('div', 'chip-row');
+      const add = (txt, cls) => row.appendChild(el('span', 'chip ' + (cls || ''), txt));
+      add('Reliability: ' + String(data.reliability || 'n/a').toUpperCase(), 'rel-' + data.reliability);
+      add('Verdict confidence ' + (data.confidence != null ? data.confidence + '%' : '—'));
+      if (data.cached) add('Cached result · identical input', 'cached');
+      if (data.processing_ms) add(Math.round(data.processing_ms) + ' ms');
+      if (data.image_width) add(data.image_width + '×' + data.image_height + ' px');
+      add('v' + (data.model_version || '?'));
+      box.appendChild(row);
+
+      const sig = data.model_signals || {};
+      Object.keys(sig).forEach(k => {
+        const r = el('div', 'signal-bar');
+        const p = Math.round(sig[k] * 100);
+        const track = el('div', 'track'); const fill = el('div', 'fill'); fill.style.width = p + '%'; track.appendChild(fill);
+        r.append(el('span', null, k.replace(/_/g, ' ')), track, el('span', null, p + '%'));
+        box.appendChild(r);
+      });
+      if (data.warnings && data.warnings.length) {
+        const ul = el('ul', 'warn-list');
+        data.warnings.forEach(w => ul.appendChild(el('li', null, w)));
+        box.appendChild(ul);
+      }
+      if (data.disclaimer) box.appendChild(el('div', 'disclaimer', data.disclaimer));
+    }
+
+    function renderMetrics(containerId, items) {
+      const box = $(containerId); box.textContent = '';
+      items.forEach(([label, value, title]) => {
+        const c = el('div', 'metric-card'); if (title) c.title = title;
+        c.append(el('div', 'metric-label', label), el('div', 'metric-value', value));
+        box.appendChild(c);
+      });
+    }
+    function renderFindings(listId, items, fallback) {
+      const ul = $(listId); ul.textContent = '';
+      (items && items.length ? items : [fallback]).forEach(f => ul.appendChild(el('li', null, f)));
+    }
+
+    // ------------------------------------------------------------------ tabs
+    const TABS = ['overview-tab', 'image-tab', 'text-tab', 'history-tab'];
+    function switchTab(tabId, focus = false) {
+      if (!TABS.includes(tabId)) tabId = 'overview-tab';
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === tabId;
+        b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+      });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === tabId));
+      const hash = '#' + tabId.replace('-tab', '');
+      if (location.hash !== hash) history_replace(hash);
+      if (tabId === 'history-tab') renderHistory();
+      if (tabId === 'overview-tab') renderOverview();
+      window.scrollTo(0, 0);
+    }
+    function history_replace(hash) { try { window.history.replaceState(null, '', hash); } catch (_) {} }
+    function activeTab() { const b = document.querySelector('.tab-btn[aria-selected="true"]'); return b ? b.dataset.tab : 'overview-tab'; }
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+      b.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const i = TABS.indexOf(b.dataset.tab) + step;
+        switchTab(TABS[(i + TABS.length) % TABS.length], true);
+      });
+    });
+
+    // ================================================================== IMAGE QUEUE
+    function isAcceptableImage(file) {
+      if (!file) return 'no file';
+      if (!(file.type.startsWith('image/') || IMAGE_EXT.test(file.name || ''))) return 'not an image';
+      if (file.size === 0) return 'empty file';
+      if (file.size > config.max_upload_bytes) return 'larger than ' + fmtBytes(config.max_upload_bytes);
+      return null;
+    }
+
+    function readDimensions(item) {
+      const probe = new Image();
+      probe.onload = () => { item.width = probe.naturalWidth; item.height = probe.naturalHeight; if (item.id === imageState.activeId) renderActiveImage(); };
+      probe.onerror = () => { item.previewFailed = true; if (item.id === imageState.activeId) renderActiveImage(); };
+      probe.src = item.url;
+    }
+
+    function makeItem(file) {
+      const item = { id: 'img' + (++seq), file, url: URL.createObjectURL(file), status: 'pending', result: null, error: null, width: 0, height: 0,
+                     key: file.name + '|' + file.size + '|' + file.lastModified };
+      readDimensions(item);
+      return item;
+    }
+
+    function addImageFiles(fileList, source) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const rejected = [];
+      let added = 0, lastAdded = null, duplicate = null;
+      for (const f of files) {
+        const why = isAcceptableImage(f);
+        if (why) { rejected.push((f.name || 'pasted image') + ' (' + why + ')'); continue; }
+        const key = f.name + '|' + f.size + '|' + f.lastModified;
+        const dup = imageState.queue.find(q => q.key === key && source !== 'paste');
+        if (dup) { duplicate = dup; continue; }
+        if (imageState.queue.length >= MAX_QUEUE) { rejected.push(f.name + ' (queue limit ' + MAX_QUEUE + ')'); continue; }
+        const item = makeItem(f);
+        imageState.queue.push(item); lastAdded = item; added++;
+      }
+      if (rejected.length) showError('Skipped ' + rejected.length + ' file(s): ' + rejected.slice(0, 4).join('; ') + (rejected.length > 4 ? '…' : ''));
+      if (duplicate && !added) { imageState.activeId = duplicate.id; toast('"' + duplicate.file.name + '" is already in the queue — selected it.'); }
+      if (lastAdded) imageState.activeId = (added === 1 ? lastAdded.id : (imageState.activeId && imageState.queue.some(q => q.id === imageState.activeId && q.status !== 'pending') ? lastAdded.id : imageState.activeId || lastAdded.id));
+      if (added > 1) toast(added + ' images queued. Use "Analyze all" to scan them in sequence.');
+      renderQueue(); renderActiveImage();
+    }
+
+    function replaceActiveImage(file) {
+      const why = isAcceptableImage(file);
+      if (why) { showError('Cannot use ' + (file && file.name ? file.name : 'file') + ': ' + why + '.'); return; }
+      const idx = imageState.queue.findIndex(q => q.id === imageState.activeId);
+      if (idx === -1) { addImageFiles([file]); return; }
+      const old = imageState.queue[idx];
+      if (old.status === 'running') { showError('Wait for the current scan to finish (or cancel it) before replacing this image.'); return; }
+      URL.revokeObjectURL(old.url);
+      const item = makeItem(file);
+      imageState.queue[idx] = item; imageState.activeId = item.id;
+      toast('Image replaced with "' + file.name + '". Previous result cleared — run the scan again.');
+      renderQueue(); renderActiveImage();
+    }
+
+    function removeImage(id) {
+      const idx = imageState.queue.findIndex(q => q.id === id);
+      if (idx === -1) return;
+      if (imageState.queue[idx].status === 'running') { showError('Cancel the running scan before removing this image.'); return; }
+      URL.revokeObjectURL(imageState.queue[idx].url);
+      imageState.queue.splice(idx, 1);
+      if (imageState.activeId === id) {
+        const next = imageState.queue[Math.min(idx, imageState.queue.length - 1)];
+        imageState.activeId = next ? next.id : null;
+      }
+      renderQueue(); renderActiveImage();
+    }
+
+    function clearQueue() {
+      if (imageState.running) { showError('Cancel the running scan first.'); return; }
+      imageState.queue.forEach(q => URL.revokeObjectURL(q.url));
+      imageState.queue = []; imageState.activeId = null;
+      renderQueue(); renderActiveImage();
+    }
+
+    function activeItem() { return imageState.queue.find(q => q.id === imageState.activeId) || null; }
+
+    function statusLabel(item) {
+      if (item.status === 'done') return item.result.verdict === 'INCONCLUSIVE' ? 'UNSURE' : item.result.verdict;
+      return { pending: 'NEW', running: '…', error: 'ERR' }[item.status] || '';
+    }
+
+    function renderQueue() {
+      const q = $('imageQueue');
+      q.textContent = '';
+      q.hidden = imageState.queue.length < 2;
+      imageState.queue.forEach((item, i) => {
+        const wrap = el('div'); wrap.setAttribute('role', 'listitem'); wrap.style.position = 'relative';
+        const b = el('button', 'queue-item' + (item.id === imageState.activeId ? ' active' : '') + ' s-' + (item.status === 'done' ? item.result.verdict : item.status));
+        b.type = 'button';
+        b.title = item.file.name + ' — ' + (item.status === 'done' ? item.result.prediction + ' (' + pct(aiProbOf(item.result)) + ' AI)' : item.status);
+        b.setAttribute('aria-label', 'Image ' + (i + 1) + ': ' + b.title);
+        b.setAttribute('aria-current', item.id === imageState.activeId ? 'true' : 'false');
+        const img = el('img'); img.src = item.url; img.alt = '';
+        b.append(img, el('span', 'q-status', statusLabel(item)));
+        b.addEventListener('click', () => { imageState.activeId = item.id; renderQueue(); renderActiveImage(); });
+        b.addEventListener('keydown', (e) => {
+          if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeImage(item.id); focusQueue(); }
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const j = Math.max(0, Math.min(imageState.queue.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
+            imageState.activeId = imageState.queue[j].id; renderQueue(); renderActiveImage(); focusQueue();
+          }
+        });
+        const x = el('button', 'queue-remove', '×'); x.type = 'button'; x.title = 'Remove ' + item.file.name;
+        x.setAttribute('aria-label', 'Remove ' + item.file.name);
+        x.addEventListener('click', (e) => { e.stopPropagation(); removeImage(item.id); });
+        wrap.append(b, x); q.appendChild(wrap);
+      });
+    }
+    function focusQueue() { const a = $('imageQueue').querySelector('.queue-item.active'); if (a) a.focus(); }
+
+    // Outline the face the face-specialist analysed, in original-image pixel coordinates
+    function drawFaceBox(result) {
+      const frameEl = $('previewFrame');
+      frameEl.querySelectorAll('.face-box').forEach(n => n.remove());
+      const fb = result && result.face_box;
+      const W = result && result.image_width, H = result && result.image_height;
+      if (!fb || !W || !H) return;
+      const box = el('div', 'face-box');
+      box.style.left = (fb.x / W * 100) + '%'; box.style.top = (fb.y / H * 100) + '%';
+      box.style.width = (fb.w / W * 100) + '%'; box.style.height = (fb.h / H * 100) + '%';
+      const p = (result.model_signals || {}).face_specialist;
+      box.appendChild(el('span', null, 'FACE' + (p != null ? ' · ' + pct(p) + ' AI' : '')));
+      box.title = 'Face analysed by the synthetic-face model';
+      frameEl.appendChild(box);
+    }
+
+    function renderActiveImage() {
+      const item = activeItem();
+      const has = !!item;
+      $('previewContainer').hidden = !has;
+      $('imageDropzone').classList.toggle('compact', imageState.queue.length > 0);
+      $('dropzoneText').textContent = has ? 'Drop or click to add more images' : 'Drag and drop images here, or click to browse';
+      $('btnClearQueue').hidden = imageState.queue.length < 2;
+      updateImageButtons();
+      if (!has) { showImageEmpty('No image submitted for forensic analysis yet.'); return; }
+
+      previewImg().src = item.url;
+      const parts = [item.file.name, fmtBytes(item.file.size), (item.file.type || 'unknown type')];
+      if (item.width) parts.push(item.width + '×' + item.height + ' px');
+      if (item.width && Math.min(item.width, item.height) < config.reliable_min_image_px) parts.push('⚠ below ' + config.reliable_min_image_px + 'px: lower accuracy');
+      if (item.previewFailed) parts.push('browser cannot preview this format (server can still analyse it)');
+      $('fileInfo').textContent = parts.join(' · ');
+
+      drawFaceBox(item.status === 'done' ? item.result : null);
+      if (item.status === 'done') renderImageResult(item.result, item.url, null);
+      else if (item.status === 'running') showImageEmpty('Scanning "' + item.file.name + '"…');
+      else if (item.status === 'error') showImageEmpty('Last scan failed: ' + item.error + ' — press Analyze to retry.');
+      else showImageEmpty('"' + item.file.name + '" is ready. Press Analyze to run the forensic scan.');
+    }
+
+    function showImageEmpty(msg) {
+      $('imageResultsEmpty').style.display = 'flex';
+      $('imageResultsDisplay').style.display = 'none';
+      $('imageEmptyText').textContent = msg;
+    }
+
+    function updateImageButtons() {
+      const pending = imageState.queue.filter(q => q.status === 'pending' || q.status === 'error').length;
+      const item = activeItem();
+      const btn = $('btnAnalyzeImage');
+      $('btnCancelImage').hidden = !imageState.running;
+      $('btnRemoveImage').disabled = imageState.running && item && item.status === 'running';
+      $('btnReplaceImage').disabled = imageState.running && item && item.status === 'running';
+      if (imageState.running) return;
+      btn.disabled = false;
+      if (pending > 1) $('btnImgText').textContent = 'Analyze all ' + pending + ' queued images';
+      else if (item && item.status === 'done') $('btnImgText').textContent = pending ? 'Analyze remaining image' : 'Re-run scan on this image';
+      else $('btnImgText').textContent = 'Analyze image';
+    }
+
+    // Dropzone & inputs -------------------------------------------------------
+    const dropzone = $('imageDropzone');
+    const fileInput = $('imageFileInput');
+    const replaceInput = $('imageReplaceInput');
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+    ['dragleave', 'dragend'].forEach(ev => dropzone.addEventListener(ev, () => dropzone.classList.remove('dragover')));
+    dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); addImageFiles(e.dataTransfer.files); });
+    // value reset lets the same file be picked again (true re-upload)
+    fileInput.addEventListener('change', () => { addImageFiles(fileInput.files); fileInput.value = ''; });
+    replaceInput.addEventListener('change', () => { if (replaceInput.files.length) replaceActiveImage(replaceInput.files[0]); replaceInput.value = ''; });
+
+    const frame = $('previewFrame');
+    ['dragenter', 'dragover'].forEach(ev => frame.addEventListener(ev, (e) => { e.preventDefault(); frame.classList.add('dragover'); }));
+    ['dragleave', 'dragend'].forEach(ev => frame.addEventListener(ev, () => frame.classList.remove('dragover')));
+    frame.addEventListener('drop', (e) => {
+      e.preventDefault(); frame.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length === 1) replaceActiveImage(files[0]); else addImageFiles(files);
+    });
+    // Preview <img> is created on first use so the page never ships an image without a source
+    let _previewImg = null;
+    function previewImg() {
+      if (!_previewImg) {
+        _previewImg = el('img', 'preview-image');
+        _previewImg.id = 'imagePreview'; _previewImg.alt = 'Selected image preview'; _previewImg.title = 'Click to enlarge';
+        _previewImg.addEventListener('click', () => { const it = activeItem(); if (it) showImageLarge(it.url, it.file.name); });
+        $('previewFrame').appendChild(_previewImg);
+      }
+      return _previewImg;
+    }
+    $('btnReplaceImage').addEventListener('click', () => replaceInput.click());
+    $('btnAddMore').addEventListener('click', () => fileInput.click());
+    $('btnRemoveImage').addEventListener('click', () => { if (imageState.activeId) removeImage(imageState.activeId); });
+    $('btnClearQueue').addEventListener('click', clearQueue);
+    // Stop the browser from navigating away when a file misses a drop target
+    ['dragover', 'drop'].forEach(ev => window.addEventListener(ev, (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault(); }));
+
+    document.addEventListener('paste', (e) => {
+      const tab = activeTab();
+      const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
+      if (tab === 'image-tab' && files.length) {
+        e.preventDefault();
+        const stamped = files.map((f, i) => (f.name && f.name !== 'image.png') ? f :
+          new File([f], 'pasted-' + new Date().toISOString().replace(/[:.]/g, '-') + (i ? '-' + i : '') + '.' + ((f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')), { type: f.type, lastModified: Date.now() }));
+        addImageFiles(stamped, 'paste');
+      } else if (tab === 'text-tab' && files.length && e.target !== $('textInput')) {
+        const t = files.find(f => TEXT_EXT.test(f.name) || f.type.startsWith('text/'));
+        if (t) { e.preventDefault(); loadTextFile(t); }
+      }
+    });
+
+    // Try a sample: real EXIF APP1 / PNG tEXt chunks so the files stay decodable ----------
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let n = 0; n < bytes.length; n++) {
+        let c = (crc ^ bytes[n]) & 0xFF;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crc = (crc >>> 8) ^ c;
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+    function pngWithText(buf, key, value) {
+      const src = new Uint8Array(buf), enc = new TextEncoder();
+      const data = enc.encode(key + '\0' + value), type = enc.encode('tEXt');
+      const chunk = new Uint8Array(12 + data.length), dv = new DataView(chunk.buffer);
+      dv.setUint32(0, data.length); chunk.set(type, 4); chunk.set(data, 8);
+      const crcIn = new Uint8Array(4 + data.length); crcIn.set(type, 0); crcIn.set(data, 4);
+      dv.setUint32(8 + data.length, crc32(crcIn));
+      const IHDR_END = 33; // 8-byte signature + 25-byte IHDR chunk
+      const out = new Uint8Array(src.length + chunk.length);
+      out.set(src.subarray(0, IHDR_END), 0); out.set(chunk, IHDR_END); out.set(src.subarray(IHDR_END), IHDR_END + chunk.length);
+      return out;
+    }
+    function jpegWithExif(buf, fields) {
+      const enc = new TextEncoder();
+      const entries = fields.map(([tag, s]) => [tag, enc.encode(s + '\0')]);
+      const n = entries.length, ifdSize = 2 + n * 12 + 4;
+      let off = 8 + ifdSize;
+      const tiff = new Uint8Array(off + entries.reduce((a, [, s]) => a + s.length, 0));
+      const dv = new DataView(tiff.buffer);
+      tiff.set([0x49, 0x49, 0x2A, 0x00], 0); dv.setUint32(4, 8, true); dv.setUint16(8, n, true);
+      entries.forEach(([tag, s], i) => {
+        const e = 10 + i * 12;
+        dv.setUint16(e, tag, true); dv.setUint16(e + 2, 2, true); dv.setUint32(e + 4, s.length, true);
+        if (s.length <= 4) tiff.set(s, e + 8); else { dv.setUint32(e + 8, off, true); tiff.set(s, off); off += s.length; }
+      });
+      dv.setUint32(10 + n * 12, 0, true);
+      const header = enc.encode('Exif\0\0');
+      const segLen = 2 + header.length + tiff.length;
+      const app1 = new Uint8Array(2 + segLen);
+      app1[0] = 0xFF; app1[1] = 0xE1; app1[2] = segLen >> 8; app1[3] = segLen & 0xFF;
+      app1.set(header, 4); app1.set(tiff, 4 + header.length);
+      const src = new Uint8Array(buf);
+      const out = new Uint8Array(src.length + app1.length);
+      out.set(src.subarray(0, 2), 0); out.set(app1, 2); out.set(src.subarray(2), 2 + app1.length);
+      return out;
+    }
+
+    function loadSampleImage(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256; canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const S = 256 / 224;
+      ctx.scale(S, S);
+      if (type === 'real') {
+        const grad = ctx.createLinearGradient(0, 0, 0, 224);
+        grad.addColorStop(0, '#546e7a'); grad.addColorStop(1, '#263238');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 224, 224);
+        ctx.fillStyle = '#ffcc80'; ctx.beginPath(); ctx.ellipse(112, 112, 58, 78, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(88, 102, 7, 0, Math.PI * 2); ctx.arc(136, 102, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#c2185b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(112, 148, 22, 0, Math.PI); ctx.stroke();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const d = ctx.getImageData(0, 0, 256, 256);
+        for (let i = 0; i < d.data.length; i += 4) {
+          const n = (Math.random() - 0.5) * 10;
+          d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n;
+        }
+        ctx.putImageData(d, 0, 0);
+        canvas.toBlob(async (blob) => {
+          const bytes = jpegWithExif(await blob.arrayBuffer(), [[0x010F, 'Apple'], [0x0110, 'iPhone 15 Pro'], [0x0132, '2026:10:14 14:22:00']]);
+          addImageFiles([new File([bytes], 'demo_camera_exif.jpg', { type: 'image/jpeg', lastModified: Date.now() })], 'paste');
+        }, 'image/jpeg', 0.92);
+      } else {
+        ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, 224, 224);
+        ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.ellipse(112, 110, 60, 82, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(84, 98, 12, 0, Math.PI * 2); ctx.arc(142, 92, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(114, 148, 26, 0, Math.PI); ctx.stroke();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const d = ctx.getImageData(0, 0, 256, 256);
+        for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+          const idx = (y * 256 + x) * 4, c = ((Math.floor(x / 4) + Math.floor(y / 4)) % 2 === 0) ? 25 : -25;
+          d.data[idx] += c; d.data[idx + 1] += c; d.data[idx + 2] += c;
+        }
+        ctx.putImageData(d, 0, 0);
+        canvas.toBlob(async (blob) => {
+          const bytes = pngWithText(await blob.arrayBuffer(), 'parameters',
+            'portrait photo, Steps: 30, Sampler: DPM++ 2M, CFG scale: 7, Seed: 1234, Model: Stable Diffusion XL');
+          addImageFiles([new File([bytes], 'demo_generator_tagged.png', { type: 'image/png', lastModified: Date.now() })], 'paste');
+        }, 'image/png');
+      }
+    }
+    document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => loadSampleImage(b.dataset.sample)));
+
+    // Thumbnail for history ----------------------------------------------------
+    function makeThumb(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const s = 72, c = document.createElement('canvas'); c.width = s; c.height = s;
+            const ctx = c.getContext('2d');
+            const r = Math.max(s / img.naturalWidth, s / img.naturalHeight);
+            const w = img.naturalWidth * r, h = img.naturalHeight * r;
+            ctx.drawImage(img, (s - w) / 2, (s - h) / 2, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.7));
+          } catch (_) { resolve(null); }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    // Image analysis -----------------------------------------------------------
+    async function analyzeOne(item) {
+      item.status = 'running'; item.error = null;
+      renderQueue(); if (item.id === imageState.activeId) renderActiveImage();
+      const fd = new FormData();
+      fd.append('file', item.file, item.file.name);
+      try {
+        const data = await apiFetch('/predict/image', { method: 'POST', body: fd }, imageState.controller);
+        item.status = 'done'; item.result = data;
+        const thumb = await makeThumb(item.url);
+        addHistory({ modality: 'image', name: item.file.name, thumb, result: data });
+        return true;
+      } catch (err) {
+        if (err.cancelled) { item.status = item.result ? 'done' : 'pending'; return false; }
+        item.status = 'error'; item.error = err.message;
+        throw err;
+      } finally {
+        renderQueue(); if (item.id === imageState.activeId) renderActiveImage();
+      }
+    }
+
+    async function analyzeImages(onlyActive = false) {
+      if (imageState.running) return;
+      if (!imageState.queue.length) { showError('Add an image first: drop, browse, paste or use a demo sample.'); return; }
+      const item = activeItem();
+      let targets = imageState.queue.filter(q => q.status === 'pending' || q.status === 'error');
+      if (onlyActive || !targets.length) targets = item ? [item] : [];
+      if (!targets.length) return;
+
+      imageState.running = true;
+      imageState.controller = new AbortController();
+      $('btnAnalyzeImage').disabled = true;
+      $('btnCancelImage').hidden = false;
+      const batch = targets.length > 1;
+      $('batchProgress').hidden = !batch;
+      let done = 0, failed = 0;
+      const setProgress = () => {
+        $('batchProgressBar').style.width = (done / targets.length * 100) + '%';
+        $('batchProgressLabel').textContent = done + ' / ' + targets.length + ' analysed' + (failed ? ' · ' + failed + ' failed' : '');
+      };
+      setProgress();
+      try {
+        for (const t of targets) {
+          if (imageState.controller.signal.aborted) break;
+          if (!imageState.queue.includes(t)) continue;
+          $('btnImgText').innerHTML = '<span class="spinner"></span> ' + (batch ? 'Scanning ' + (done + 1) + ' of ' + targets.length + '…' : 'Performing multi-factor forensics…');
+          if (batch) { imageState.activeId = t.id; renderQueue(); renderActiveImage(); }
+          try { await analyzeOne(t); }
+          catch (err) {
+            failed++;
+            if (!batch) showError('Image analysis failed — ' + err.message, err.retryable || !err.status ? { label: 'Retry', fn: () => analyzeImages(true) } : null);
+            if (err.status === 401 || err.status === 429) { showError('Batch paused — ' + err.message, { label: 'Resume', fn: () => analyzeImages() }); break; }
+          }
+          done++; setProgress();
+        }
+        if (imageState.controller.signal.aborted) toast('Scan cancelled.');
+        else if (batch) toast('Batch finished: ' + (done - failed) + ' analysed' + (failed ? ', ' + failed + ' failed' : '') + '.', failed ? 'error' : 'success');
+      } finally {
+        imageState.running = false; imageState.controller = null;
+        setTimeout(() => { if (!imageState.running) $('batchProgress').hidden = true; }, 2500);
+        renderQueue(); renderActiveImage();
+      }
+    }
+    $('btnAnalyzeImage').addEventListener('click', () => analyzeImages());
+    $('btnCancelImage').addEventListener('click', () => { if (imageState.controller) imageState.controller.abort(); });
+    $('btnReanalyzeImage').addEventListener('click', () => {
+      const it = activeItem();
+      if (!it) { showError('This report was restored from history; re-upload the file to scan it again.'); return; }
+      analyzeImages(true);
+    });
+
+    // Image result rendering ---------------------------------------------------
+    const DETAIL_LABELS = {
+      spectral_ratio: ['FFT spectral ratio', 'High-to-low frequency energy ratio of the 2D FFT'],
+      peak_to_average_ratio: ['FFT peak/avg', 'Peak-to-average ratio of the power spectrum; periodic spikes suggest upsampling'],
+      high_freq_spikes: ['HF spikes', 'Count of high-frequency spectral spikes'],
+      noise_residual_variance: ['Noise residual var', 'Laplacian high-pass residual variance (sensor grain)'],
+      flat_region_variance: ['Flat-region var', 'Noise in flat regions; very low values suggest generative smoothing'],
+      texture_disparity_ratio: ['Texture disparity', 'Texture-to-flat noise disparity ratio'],
+      lag2_autocorrelation: ['Lag-2 autocorr', 'Negative values indicate checkerboard (transposed-conv) patterns'],
+      grid_spike_ratio: ['Grid spike ratio', 'Periodic grid energy relative to the median'],
+      cfa_correlation: ['CFA correlation', 'Bayer colour-filter gradient coupling; cameras score high']
+    };
+
+    let currentImageView = null;
+    function renderImageResult(data, srcUrl, staleNote) {
+      currentImageView = { data, src: srcUrl };
+      $('imageResultsEmpty').style.display = 'none';
+      $('imageResultsDisplay').style.display = 'block';
+      $('imgStaleNote').hidden = !staleNote;
+      if (staleNote) $('imgStaleNote').textContent = staleNote;
+
+      const p = aiProbOf(data), lean = data.is_deepfake;
+      updateGauge('imgGauge', p, data.verdict);
+      renderVerdict('imgGauge', data, {
+        AI: 'Likely AI-generated', REAL: 'Likely authentic',
+        INCONCLUSIVE: 'Inconclusive, leans ' + (lean ? 'AI-generated' : 'authentic')
+      });
+
+      const det = data.forensic_details || {};
+      const items = Object.keys(DETAIL_LABELS).filter(k => k in det).map(k => [DETAIL_LABELS[k][0], fmtNum(det[k]), DETAIL_LABELS[k][1]]);
+      if (!items.length) items.push(['FFT spectral ratio', fmtNum(data.spectral_energy_ratio)], ['Noise residual var', fmtNum(data.noise_residual_variance)]);
+      renderMetrics('imgMetrics', items);
+
+      renderCam(data, srcUrl);
+      renderFindings('imgFindings', data.facial_anomalies_detected, 'No distinctive synthetic or camera signatures were found.');
+      renderProvenance(data);
+      $('imgSummaryText').textContent = data.forensic_summary || '';
+      renderMeta('imgMeta', data);
+      $('imgPrintHeader').textContent = 'AI Forensics Sentinel — image report · ' + new Date().toLocaleString() + ' · ' + (data.file_name || '') + ' · SHA-256 ' + (data.sha256 || 'n/a');
+    }
+
+    function renderCam(data, srcUrl) {
+      const area = $('camArea'); area.textContent = '';
+      const heat = data.gradcam_heatmap_base64 ? 'data:image/png;base64,' + data.gradcam_heatmap_base64 : null;
+      if (!heat || !srcUrl) {
+        area.appendChild(el('div', 'no-cam', heat ? 'Original image not available for comparison.' :
+          (data._restored ? 'Heatmaps are not kept in history (size). Re-upload the file to regenerate it.' : (data.face_detected === false ? 'Heatmap shown for faces only: no frontal face was found, so the face-specific check was skipped.' : 'Grad-CAM heatmap unavailable for this scan.'))));
+        if (heat) { const i = el('img'); i.src = heat; i.alt = 'Grad-CAM heatmap'; i.style.maxWidth = '100%'; area.appendChild(i); }
+        return;
+      }
+      if (imageState.camView === 'side') {
+        const grid = el('div', 'cam-comparison');
+        [[srcUrl, 'Input image'], [heat, 'Grad-CAM artifact heatmap']].forEach(([src, label]) => {
+          const box = el('div', 'cam-box'); const img = el('img'); img.src = src; img.alt = label; img.style.cursor = 'zoom-in';
+          img.addEventListener('click', () => showImageLarge(src, label));
+          box.append(img, el('span', null, label)); grid.appendChild(box);
+        });
+        area.appendChild(grid);
+        return;
+      }
+      const wipe = el('div', 'wipe');
+      const stage = el('div', 'wipe-stage');
+      const base = el('img'); base.src = srcUrl; base.alt = 'Input image';
+      const top = el('img', 'wipe-top'); top.src = heat; top.alt = 'Grad-CAM heatmap overlay';
+      const line = el('div', 'wipe-line');
+      stage.append(base, top, line);
+      const range = el('input'); range.type = 'range'; range.min = 0; range.max = 100; range.value = 50;
+      range.setAttribute('aria-label', 'Reveal heatmap: drag to compare original and Grad-CAM');
+      const apply = () => { top.style.clipPath = `inset(0 0 0 ${range.value}%)`; line.style.left = range.value + '%'; };
+      range.addEventListener('input', apply);
+      stage.addEventListener('pointermove', (e) => {
+        if (e.buttons !== 1) return;
+        const r = stage.getBoundingClientRect(); range.value = Math.round((e.clientX - r.left) / r.width * 100); apply();
+      });
+      const labels = el('div', 'wipe-labels'); labels.append(el('span', null, '◀ original'), el('span', null, 'heatmap ▶'));
+      wipe.append(stage, range, labels);
+      area.appendChild(wipe);
+      apply();
+    }
+    document.querySelectorAll('[data-camview]').forEach(b => b.addEventListener('click', () => {
+      imageState.camView = b.dataset.camview;
+      document.querySelectorAll('[data-camview]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      if (currentImageView) renderCam(currentImageView.data, currentImageView.src);
+    }));
+
+    function kvRow(table, k, v, cls) {
+      const tr = el('tr'); const th = el('th', null, k); const td = el('td', cls || null);
+      if (v instanceof Node) td.appendChild(v); else td.textContent = (v == null || v === '') ? '—' : String(v);
+      tr.append(th, td); table.appendChild(tr);
+    }
+    function renderProvenance(data) {
+      const t = $('imgProvenance'); t.textContent = '';
+      const m = data.metadata || {};
+      if (data.sha256) {
+        const h = el('div', 'hash'); const code = el('code', null, data.sha256);
+        const b = el('button', 'btn-secondary small', 'Copy'); b.type = 'button';
+        b.addEventListener('click', () => copyText(data.sha256));
+        h.append(code, b);
+        kvRow(t, 'SHA-256', h);
+      }
+      kvRow(t, 'File', [data.file_name, data.file_size_bytes ? fmtBytes(data.file_size_bytes) : null, data.image_format].filter(Boolean).join(' · '));
+      if (m.detected_ai_software) kvRow(t, 'Generator signature', m.detected_ai_software, 'flag-ai');
+      if (data.face_detected !== undefined) {
+        const fb = data.face_box;
+        kvRow(t, 'Face detected', data.face_detected && fb ? 'Yes · ' + fb.w + '×' + fb.h + ' px at (' + fb.x + ', ' + fb.y + ')' +
+          ((data.model_signals || {}).face_specialist != null ? ' · face model ' + pct(data.model_signals.face_specialist) + ' synthetic' : '') : 'No frontal face found');
+      }
+      kvRow(t, 'C2PA / Content Credentials', m.c2pa_manifest_detected ? 'Manifest present (verify with a C2PA validator)' : 'Not detected');
+      kvRow(t, 'Camera EXIF', m.has_exif_marker ? 'Present' : 'None', m.has_exif_marker ? 'flag-ok' : null);
+      if (m.camera_brand) kvRow(t, 'Camera brand marker', m.camera_brand, 'flag-ok');
+      const exif = m.exif || {};
+      Object.keys(exif).forEach(k => kvRow(t, 'EXIF ' + k.replace(/_/g, ' '), exif[k]));
+      if (m.has_gps) kvRow(t, 'GPS', 'GPS block present (location data embedded)');
+      const chunks = m.text_chunks || {};
+      Object.keys(chunks).forEach(k => kvRow(t, 'Text chunk "' + k + '"', chunks[k], ['parameters', 'prompt', 'workflow', 'sd-metadata', 'invokeai_metadata', 'dream'].includes(k.toLowerCase()) ? 'flag-ai' : null));
+      if (!data.sha256 && !Object.keys(m).length) kvRow(t, 'Metadata', 'Not provided by this server version');
+      kvRow(t, 'Metadata caveat', 'Metadata is easily stripped or forged; absence is not evidence of authenticity.');
+    }
+
+
+    // ================================================================== TEXT
+    const textInput = $('textInput');
+    function updateTextCounter() {
+      const t = textInput.value, trimmed = t.trim();
+      const words = countWords(t), chars = trimmed.length;
+      $('textCounter').textContent = words.toLocaleString() + ' words · ' + chars.toLocaleString() + ' / ' + config.max_text_chars.toLocaleString() + ' chars';
+      const hint = $('textHint');
+      let cls = 'ok', msg = 'Good length for analysis';
+      if (!chars) { cls = ''; msg = ''; }
+      else if (chars > config.max_text_chars) { cls = 'bad'; msg = 'Over the ' + config.max_text_chars.toLocaleString() + '-character limit'; }
+      else if (chars < config.min_text_chars) { cls = 'bad'; msg = 'Too short to analyse'; }
+      else if (words < config.reliable_min_words) { cls = 'warn'; msg = 'Under ' + config.reliable_min_words + ' words: result will be low-reliability'; }
+      hint.className = cls; hint.textContent = msg;
+      if (!textState.running) $('btnAnalyzeText').disabled = !chars || chars > config.max_text_chars || chars < config.min_text_chars;
+      $('txtStaleNote').hidden = !(textState.result && textState.analyzedText != null && trimmed !== textState.analyzedText);
+    }
+    textInput.addEventListener('input', () => {
+      if (textState.source && textState.source.loadedText !== textInput.value) { textState.source = null; $('textSource').hidden = true; $('btnUploadTextLabel').textContent = 'Upload file'; }
+      updateTextCounter();
+    });
+
+    function setTextSource(name, size, truncated, loadedText) {
+      textState.source = name ? { name, size, loadedText } : null;
+      $('textSource').hidden = !name;
+      $('btnUploadTextLabel').textContent = name ? 'Replace file' : 'Upload file';
+      if (name) $('textSource').textContent = 'Loaded from "' + name + '" (' + fmtBytes(size) + ')' + (truncated ? ' — truncated to the ' + config.max_text_chars.toLocaleString() + '-character limit' : '');
+    }
+
+    function htmlToText(s) {
+      try { return new DOMParser().parseFromString(s, 'text/html').body.textContent || ''; } catch (_) { return s; }
+    }
+
+    function loadTextFile(file) {
+      if (!file) return;
+      if (!(TEXT_EXT.test(file.name) || (file.type || '').startsWith('text/') || file.type === 'application/json')) {
+        showError('"' + file.name + '" is not a supported text file (.txt, .md, .csv, .json, .html, .log).'); return;
+      }
+      if (file.size > MAX_TEXT_FILE_BYTES) { showError('"' + file.name + '" is larger than ' + fmtBytes(MAX_TEXT_FILE_BYTES) + '.'); return; }
+      if (textState.running) { showError('Wait for the current analysis to finish (or cancel it) first.'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        let s = String(reader.result || '');
+        if (s.includes('\u0000')) { showError('"' + file.name + '" looks like a binary file, not text.'); return; }
+        if (/\.html?$/i.test(file.name) || file.type === 'text/html') s = htmlToText(s);
+        s = s.replace(/\r\n?/g, '\n').replace(/^﻿/, '');
+        let truncated = false;
+        if (s.trim().length > config.max_text_chars) { s = s.trim().slice(0, config.max_text_chars); truncated = true; }
+        textInput.value = s;
+        setTextSource(file.name, file.size, truncated, s);
+        updateTextCounter();
+        toast('Loaded "' + file.name + '"' + (truncated ? ' (truncated to fit the limit)' : '') + '.', truncated ? 'info' : 'success');
+      };
+      reader.onerror = () => showError('Could not read "' + file.name + '".');
+      reader.readAsText(file);
+    }
+
+    $('btnUploadText').addEventListener('click', () => $('textFileInput').click());
+    $('textFileInput').addEventListener('change', (e) => { loadTextFile(e.target.files[0]); e.target.value = ''; });
+    $('btnClearText').addEventListener('click', () => { textInput.value = ''; setTextSource(null); updateTextCounter(); textInput.focus(); });
+    $('btnPasteText').addEventListener('click', async () => {
+      try {
+        const t = await navigator.clipboard.readText();
+        if (!t) { toast('Clipboard is empty.'); return; }
+        textInput.value = t; setTextSource(null); updateTextCounter();
+      } catch (_) { showError('Clipboard access was blocked by the browser — use Ctrl+V in the text box instead.'); textInput.focus(); }
+    });
+    const dropArea = $('textDropArea');
+    ['dragenter', 'dragover'].forEach(ev => dropArea.addEventListener(ev, (e) => { if (Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); dropArea.classList.add('dragover'); } }));
+    ['dragleave', 'dragend'].forEach(ev => dropArea.addEventListener(ev, () => dropArea.classList.remove('dragover')));
+    dropArea.addEventListener('drop', (e) => {
+      if (!e.dataTransfer.files.length) return;
+      e.preventDefault(); dropArea.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 1) toast('Only the first file was loaded.');
+      loadTextFile(e.dataTransfer.files[0]);
+    });
+
+    const TEXT_SAMPLES = {
+      human_essay: "When we visited the local maritime museum last month, what struck me most wasn't the big ship models or the old navigation clocks—it was the handwritten letters from sailors. You could see the water stains on the paper from over eighty years ago. It made history feel like real people rather than just memorizing dates for the midterms next week.",
+      human_chat: "Honestly, I wasn't expecting much from the new coffee place on 4th street, but wow! The barista recommended an oat cortado with cardamom, and it was so good. My friend ordered the cold brew and thought it was a bit sour, but she's always super picky about her roast. Definitely coming back next Saturday morning if the line isn't around the block like today.",
+      human_dev: "Ran into a bizarre bug with our Postgres connection pool this afternoon. Turns out one of our cron workers was leaking socket descriptors because the finally block didn't close the cursor properly when an SSL timeout hit. I spun up Wireshark, traced the TCP resets, and patched the connection cleanup handler. CPU usage dropped back to 4% immediately after deploy.",
+      ai_essay: "Artificial intelligence continues to revolutionize modern society across diverse sectors. Moreover, the rapid advancement of neural networks underscores the profound potential of machine learning. Furthermore, it is crucial to recognize how automated systems optimize computational efficiency. In conclusion, these transformative innovations serve as a testament to human ingenuity and technological progress.",
+      ai_marketing: "In today's rapidly evolving digital landscape, organizations must embrace a multifaceted approach to digital transformation. Moreover, by leveraging cloud infrastructure and predictive analytics, enterprises can unlock unprecedented operational agility. Furthermore, this paradigm shift serves as a beacon of sustainable innovation, ensuring long-term competitiveness."
+    };
+    function setSampleText(t, label) { textInput.value = t; setTextSource(null); updateTextCounter(); if (label) toast('Loaded benchmark: ' + label); }
+    document.querySelectorAll('[data-text-sample]').forEach(b => b.addEventListener('click', () => setSampleText(TEXT_SAMPLES[b.dataset.textSample])));
+
+    let benchmarkItems = [];
+    async function loadBenchmarks() {
+      try {
+        const d = await (await fetch('/benchmarks')).json();
+        const sel = $('benchmarkSelect');
+        const groups = [['Human-written', d.human_samples || []], ['AI-generated', d.ai_samples || []]];
+        groups.forEach(([label, arr]) => {
+          if (!arr.length) return;
+          const og = el('optgroup'); og.label = label;
+          arr.forEach(s => {
+            if (!s || typeof s.text !== 'string') return;
+            benchmarkItems.push(s);
+            const o = el('option', null, (s.title || s.id || 'Sample').slice(0, 70)); o.value = String(benchmarkItems.length - 1);
+            og.appendChild(o);
+          });
+          sel.appendChild(og);
+        });
+        sel.hidden = benchmarkItems.length === 0;
+      } catch (_) { /* optional */ }
+    }
+    $('benchmarkSelect').addEventListener('change', (e) => {
+      const s = benchmarkItems[Number(e.target.value)];
+      if (s) setSampleText(s.text, (s.title || s.id) + (s.label === 1 ? ' (ground truth: AI)' : s.label === 0 ? ' (ground truth: human)' : ''));
+      e.target.value = '';
+    });
+
+    async function analyzeText() {
+      if (textState.running) return;
+      const text = textInput.value.trim();
+      if (!text) { showError('Enter, paste or upload text to analyze.'); return; }
+      if (text.length < config.min_text_chars) { showError('Text is too short to analyze.'); return; }
+      if (text.length > config.max_text_chars) { showError('Text exceeds the ' + config.max_text_chars.toLocaleString() + '-character limit.'); return; }
+
+      textState.running = true; textState.controller = new AbortController();
+      const btn = $('btnAnalyzeText');
+      btn.disabled = true; $('btnCancelText').hidden = false;
+      $('btnTextText').innerHTML = '<span class="spinner"></span> Running language-model & stylometry engine…';
+      try {
+        const data = await apiFetch('/predict/text', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text })
+        }, textState.controller);
+        textState.result = data; textState.analyzedText = text;
+        renderTextResult(data);
+        const name = textState.source ? textState.source.name : text.slice(0, 80).replace(/\s+/g, ' ');
+        addHistory({ modality: 'text', name, text, result: data });
+      } catch (err) {
+        if (err.cancelled) toast('Analysis cancelled.');
+        else showError('Text analysis failed — ' + err.message, err.retryable || !err.status ? { label: 'Retry', fn: analyzeText } : null);
+      } finally {
+        textState.running = false; textState.controller = null;
+        $('btnCancelText').hidden = true;
+        $('btnTextText').textContent = 'Analyze text';
+        updateTextCounter();
+      }
+    }
+    $('btnAnalyzeText').addEventListener('click', analyzeText);
+    $('btnReanalyzeText').addEventListener('click', analyzeText);
+    $('btnCancelText').addEventListener('click', () => { if (textState.controller) textState.controller.abort(); });
+
+    function renderTextResult(data) {
+      $('textResultsEmpty').style.display = 'none';
+      $('textResultsDisplay').style.display = 'block';
+      const p = aiProbOf(data), lean = data.is_ai_generated;
+      updateGauge('txtGauge', p, data.verdict);
+      renderVerdict('txtGauge', data, {
+        AI: 'Likely AI-written', REAL: 'Likely human-written',
+        INCONCLUSIVE: 'Inconclusive, leans ' + (lean ? 'AI' : 'human')
+      });
+      renderMetrics('txtMetrics', [
+        ['Burstiness', fmtNum(data.burstiness), 'Sentence-length variation (std / mean); humans vary more'],
+        ['Type-token ratio', fmtNum(data.lexical_diversity_ttr), 'Vocabulary diversity'],
+        ['Mean sentence len', fmtNum(data.mean_sentence_length, 1) + ' w', 'Average words per sentence'],
+        ['Words', data.word_count != null ? data.word_count.toLocaleString() : '—'],
+        ['Sentences', data.sentence_count != null ? String(data.sentence_count) : '—'],
+        ['Characters', data.char_count != null ? data.char_count.toLocaleString() : '—']
+      ]);
+
+      const cues = $('txtCues'); cues.textContent = '';
+      const hc = data.human_cues || {};
+      const cueLabels = { contraction_count: 'contractions', first_person_count: 'first-person pronouns', conversational_punct_count: 'expressive punctuation' };
+      Object.keys(cueLabels).forEach(k => { if (k in hc) cues.appendChild(el('span', 'chip ' + (hc[k] ? 'human' : ''), hc[k] + ' ' + cueLabels[k])); });
+      (data.detected_hallmarks || []).forEach(h => cues.appendChild(el('span', 'chip ai', 'hallmark: ' + h)));
+      if (!cues.children.length) cues.appendChild(el('span', 'chip', 'No style cues reported by this server version'));
+
+      renderTokens();
+      const sum = String(data.forensic_summary || '');
+      const indicators = sum.includes('Key indicators:') ? sum.split('Key indicators:')[1].replace(/\.$/, '').split(';').map(s => s.trim()).filter(Boolean) : [];
+      renderFindings('txtFindings', indicators, 'No specific indicators reported.');
+      $('txtSummaryText').textContent = sum;
+      renderMeta('txtMeta', data);
+      $('txtPrintHeader').textContent = 'AI Forensics Sentinel — text report · ' + new Date().toLocaleString() + ' · SHA-256 ' + (data.sha256 || 'n/a');
+      updateTextCounter();
+    }
+
+    function tokenClass(s) { return s > 0.7 ? 'token-ai-high' : (s > 0.4 ? 'token-ai-med' : 'token-human'); }
+    function renderTokens() {
+      const data = textState.result; if (!data) return;
+      const box = $('tokenHeatmap'); box.textContent = '';
+      const toks = data.token_salience || [];
+      const shown = toks.length, total = data.word_count || shown;
+      $('heatmapLabel').textContent = 'Highlighted words' + (total > shown ? ' (first ' + shown + ' of ' + total + ' words)' : '');
+      if (!toks.length) { box.textContent = 'No token salience returned.'; return; }
+      if (textState.view === 'tokens') {
+        toks.forEach(tok => {
+          const span = el('span', 'token-chip ' + tokenClass(tok.ai_score), tok.word + ' ');
+          span.title = 'AI salience: ' + Math.round(tok.ai_score * 100) + '%';
+          box.appendChild(span);
+        });
+        return;
+      }
+      const sentences = []; let cur = [];
+      toks.forEach(t => { cur.push(t); if (/[.!?]["')\]]*$/.test(t.word)) { sentences.push(cur); cur = []; } });
+      if (cur.length) sentences.push(cur);
+      sentences.forEach(s => {
+        const avg = s.reduce((a, t) => a + t.ai_score, 0) / s.length;
+        const row = el('div', 'sentence-row');
+        const score = el('div', 'sentence-score', Math.round(avg * 100) + '%');
+        score.style.color = avg > 0.7 ? '#fca5a5' : avg > 0.4 ? '#fcd34d' : '#6ee7b7';
+        const txt = el('div'); const inner = el('span', 'token-chip ' + tokenClass(avg), s.map(t => t.word).join(' '));
+        txt.appendChild(inner);
+        row.append(score, txt); box.appendChild(row);
+      });
+    }
+    document.querySelectorAll('[data-tokview]').forEach(b => b.addEventListener('click', () => {
+      textState.view = b.dataset.tokview;
+      document.querySelectorAll('[data-tokview]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      renderTokens();
+    }));
+
+    // ================================================================== EXPORT
+    function reportJson(modality, data, extra) {
+      return JSON.stringify({
+        report_type: 'ai-forensics-' + modality, generated_at: new Date().toISOString(),
+        tool: 'AI Forensics Sentinel (browser dashboard)', ...extra, result: data
+      }, null, 2);
+    }
+    function summaryText(modality, data, name) {
+      return [
+        'AI Forensics Sentinel — ' + modality + ' report', 'Generated: ' + new Date().toLocaleString(),
+        name ? 'Input: ' + name : null, data.sha256 ? 'SHA-256: ' + data.sha256 : null,
+        'Verdict: ' + data.verdict + ' (' + data.prediction + ')', 'AI likelihood: ' + (aiProbOf(data) * 100).toFixed(1) + '%',
+        'Reliability: ' + data.reliability, '', data.forensic_summary, '',
+        (data.warnings || []).length ? 'Warnings: ' + data.warnings.join(' | ') : null, data.disclaimer
+      ].filter(x => x != null).join('\n');
+    }
+    function stamp() { return new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19); }
+
+    $('btnCopyImage').addEventListener('click', () => { if (currentImageView) copyText(summaryText('image', currentImageView.data, currentImageView.data.file_name)); });
+    $('btnJsonImage').addEventListener('click', () => {
+      if (!currentImageView) return;
+      const d = currentImageView.data;
+      download('forensics-image-' + safeFilePart(d.file_name) + '-' + stamp() + '.json', reportJson('image', d, { input: { file_name: d.file_name, sha256: d.sha256 } }), 'application/json');
+    });
+    $('btnPrintImage').addEventListener('click', () => { switchTab('image-tab'); window.print(); });
+    $('btnCopyText').addEventListener('click', () => { if (textState.result) copyText(summaryText('text', textState.result, textState.source && textState.source.name)); });
+    $('btnJsonText').addEventListener('click', () => {
+      if (!textState.result) return;
+      download('forensics-text-' + (textState.result.sha256 || 'report').slice(0, 12) + '-' + stamp() + '.json',
+        reportJson('text', textState.result, { input: { text: textState.analyzedText, source_file: textState.source && textState.source.name } }), 'application/json');
+    });
+    $('btnPrintText').addEventListener('click', () => { switchTab('text-tab'); window.print(); });
+
+    // ================================================================== HISTORY
+    function loadHistory() {
+      try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (_) { return []; }
+    }
+    function saveHistory() {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); return; }
+        catch (e) {
+          if (!history.length) return;
+          history = history.slice(0, Math.max(1, Math.floor(history.length * 0.7)));  // quota: drop oldest
+        }
+      }
+    }
+    function addHistory({ modality, name, thumb, text, result }) {
+      const stored = { ...result }; delete stored.gradcam_heatmap_base64;
+      // One row per distinct input: re-analysing or re-uploading the same bytes refreshes its row
+      if (stored.sha256) history = history.filter(h => !(h.modality === modality && h.result && h.result.sha256 === stored.sha256));
+      history.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ts: Date.now(), modality,
+        name: String(name || '').slice(0, 200), thumb: thumb || null,
+        text: text ? text.slice(0, config.max_text_chars) : null, result: stored
+      });
+      if (history.length > HISTORY_MAX) history.length = HISTORY_MAX;
+      saveHistory(); updateHistoryCount();
+      if (activeTab() === 'history-tab') renderHistory();
+    }
+    function updateHistoryCount() { $('historyCount').textContent = String(history.length); renderOverview(); }
+
+    function renderOverview() {
+      const count = (v) => history.filter(h => h.result.verdict === v).length;
+      const parts = [['AI-generated', count('AI'), 'var(--accent-red)'], ['Authentic or human', count('REAL'), 'var(--accent-green)'], ['Inconclusive', count('INCONCLUSIVE'), 'var(--accent-amber)']];
+      const stats = $('ovStats'); stats.textContent = '';
+      [['Total checks', history.length]].concat(parts).forEach(([label, n]) => {
+        const c = el('div', 'metric-card'); c.append(el('div', 'metric-label', label), el('div', 'metric-value', String(n))); stats.appendChild(c);
+      });
+      const bar = $('ovSplit'), legend = $('ovLegend'); bar.textContent = ''; legend.textContent = '';
+      parts.forEach(([label, n, color]) => {
+        const share = history.length ? Math.round(n / history.length * 100) : 0;
+        if (n) { const seg = el('span'); seg.style.flexGrow = n; seg.style.background = color; seg.title = label + ': ' + n + ' (' + share + '%)'; bar.appendChild(seg); }
+        const li = el('li'); const key = el('i'); key.style.background = color;
+        li.append(key, el('span', null, label), el('b', null, n + ' · ' + share + '%')); legend.appendChild(li);
+      });
+      const list = $('ovRecent'); list.textContent = '';
+      if (!history.length) { list.appendChild(el('li', 'recent-empty', 'No cases yet. Check an image or some text and it will appear here.')); return; }
+      history.slice(0, 5).forEach(h => {
+        const li = el('li'); const b = el('button'); b.type = 'button';
+        let icon;
+        if (h.thumb) { icon = el('img', 'h-thumb'); icon.src = h.thumb; icon.alt = ''; }
+        else icon = el('div', 'h-text-icon', h.modality === 'image' ? 'IMG' : 'TXT');
+        const name = el('div', 'recent-name'); name.append(el('div', 'h-name', h.name || '(untitled)'), el('div', 'h-sub', timeAgo(h.ts)));
+        const label = h.result.verdict === 'AI' ? 'AI' : h.result.verdict === 'REAL' ? (h.modality === 'image' ? 'Authentic' : 'Human') : 'Inconclusive';
+        b.append(icon, name, el('span', 'pill ' + h.result.verdict, label));
+        b.addEventListener('click', () => openHistory(h));
+        li.appendChild(b); list.appendChild(li);
+      });
+    }
+    document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
+
+    function renderHistory() {
+      updateHistoryCount();
+      const q = $('historySearch').value.trim().toLowerCase();
+      const rows = history.filter(h => (historyFilter === 'all' || h.modality === historyFilter) &&
+        (!q || [h.name, h.text, h.result.verdict, h.result.prediction, h.result.sha256].some(v => v && String(v).toLowerCase().includes(q))));
+      const body = $('historyBody'); body.textContent = '';
+      rows.forEach(h => {
+        const tr = el('tr');
+        const when = el('td'); when.appendChild(el('div', null, timeAgo(h.ts))); when.appendChild(el('div', 'h-sub', new Date(h.ts).toLocaleString())); when.title = new Date(h.ts).toISOString();
+        const item = el('td'); const wrap = el('div', 'h-item');
+        if (h.modality === 'image' && h.thumb) { const im = el('img', 'h-thumb'); im.src = h.thumb; im.alt = ''; wrap.appendChild(im); }
+        else wrap.appendChild(el('div', 'h-text-icon', h.modality === 'image' ? 'IMG' : 'TXT'));
+        const nm = el('div'); const n1 = el('div', 'h-name', h.name || '(untitled)'); n1.title = h.name || '';
+        nm.append(n1, el('div', 'h-sub', (h.modality === 'image' ? 'image' : (h.result.word_count || countWords(h.text || '')) + ' words') + (h.result.sha256 ? ' · ' + h.result.sha256.slice(0, 12) + '…' : '')));
+        wrap.appendChild(nm); item.appendChild(wrap);
+        const verdict = el('td'); verdict.appendChild(el('span', 'pill ' + h.result.verdict, h.result.verdict === 'INCONCLUSIVE' ? 'INCONCLUSIVE' : (h.result.verdict === 'AI' ? 'AI / SYNTHETIC' : (h.modality === 'image' ? 'AUTHENTIC' : 'HUMAN'))));
+        const prob = el('td', null, (aiProbOf(h.result) * 100).toFixed(1) + '%'); prob.style.fontFamily = 'var(--font-mono)';
+        const rel = el('td'); rel.appendChild(el('span', 'chip rel-' + h.result.reliability, String(h.result.reliability || '—').toUpperCase()));
+        const act = el('td'); const acts = el('div', 'h-actions');
+        const open = el('button', 'btn-secondary small', 'Open'); open.type = 'button';
+        open.addEventListener('click', () => openHistory(h));
+        const json = el('button', 'btn-secondary small', 'JSON'); json.type = 'button'; json.title = 'Download this report';
+        json.addEventListener('click', () => download('forensics-' + h.modality + '-' + safeFilePart(h.name).slice(0, 30) + '-' + h.id + '.json', reportJson(h.modality, h.result, { input: { name: h.name, text: h.text || undefined }, analysed_at: new Date(h.ts).toISOString() }), 'application/json'));
+        const del = el('button', 'btn-secondary small danger', 'Delete'); del.type = 'button';
+        del.setAttribute('aria-label', 'Delete ' + (h.name || 'entry'));
+        del.addEventListener('click', () => { history = history.filter(x => x.id !== h.id); saveHistory(); renderHistory(); });
+        acts.append(open, json, del); act.appendChild(acts);
+        tr.append(when, item, verdict, prob, rel, act);
+        body.appendChild(tr);
+      });
+      $('historyEmpty').style.display = rows.length ? 'none' : 'flex';
+      $('historyEmpty').querySelector('p').textContent = history.length ? 'No entries match the current filter.' : 'No analyses yet. Results appear here automatically.';
+
+      const stats = $('historyStats'); stats.textContent = '';
+      const count = (v) => history.filter(h => h.result.verdict === v).length;
+      [['Total scans', history.length], ['AI / synthetic', count('AI')], ['Authentic / human', count('REAL')], ['Inconclusive', count('INCONCLUSIVE')]].forEach(([l, v]) => {
+        const c = el('div', 'metric-card'); c.append(el('div', 'metric-label', l), el('div', 'metric-value', String(v))); stats.appendChild(c);
+      });
+    }
+
+    function openHistory(h) {
+      const data = { ...h.result, _restored: true };
+      if (h.modality === 'image') {
+        const live = imageState.queue.find(q => q.result && q.result.sha256 && q.result.sha256 === h.result.sha256);
+        switchTab('image-tab');
+        if (live) { imageState.activeId = live.id; renderQueue(); renderActiveImage(); return; }
+        renderImageResult(data, h.thumb, 'Restored from history (' + new Date(h.ts).toLocaleString() + '). Re-upload the original file to re-scan or view the heatmap.');
+      } else {
+        switchTab('text-tab');
+        if (h.text != null) { textInput.value = h.text; setTextSource(null); }
+        textState.result = data; textState.analyzedText = (h.text || '').trim();
+        renderTextResult(data);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $('historySearch').addEventListener('input', renderHistory);
+    document.querySelectorAll('[data-hfilter]').forEach(b => b.addEventListener('click', () => {
+      historyFilter = b.dataset.hfilter;
+      document.querySelectorAll('[data-hfilter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      renderHistory();
+    }));
+    $('btnClearHistory').addEventListener('click', () => {
+      if (!history.length) return;
+      if (!confirm('Delete all ' + history.length + ' history entries from this browser? This cannot be undone.')) return;
+      history = []; saveHistory(); renderHistory(); toast('History cleared.', 'success');
+    });
+    function csvCell(v) { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; }
+    $('btnExportCsv').addEventListener('click', () => {
+      if (!history.length) { toast('History is empty.'); return; }
+      const head = ['timestamp', 'type', 'name', 'verdict', 'prediction', 'ai_probability', 'confidence', 'reliability', 'sha256', 'warnings'];
+      const lines = [head.join(',')].concat(history.map(h => [new Date(h.ts).toISOString(), h.modality, h.name, h.result.verdict, h.result.prediction,
+        aiProbOf(h.result), h.result.confidence, h.result.reliability, h.result.sha256 || '', (h.result.warnings || []).join(' | ')].map(csvCell).join(',')));
+      download('forensics-history-' + stamp() + '.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+    });
+    $('btnExportHistoryJson').addEventListener('click', () => {
+      if (!history.length) { toast('History is empty.'); return; }
+      download('forensics-history-' + stamp() + '.json', JSON.stringify(history.map(h => ({ ...h, thumb: undefined })), null, 2), 'application/json');
+    });
+
+    // ================================================================== keyboard & boot
+    $('btnShortcuts').addEventListener('click', showShortcuts);
+    $('btnApiKey').addEventListener('click', () => promptApiKey());
+    document.addEventListener('keydown', (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+      if (e.key === 'Escape') {
+        if (openModalEl) { closeModal(); return; }
+        if (imageState.controller) imageState.controller.abort();
+        if (textState.controller) textState.controller.abort();
+        return;
+      }
+      if (openModalEl) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        const tab = activeTab();
+        if (tab === 'image-tab') analyzeImages(); else if (tab === 'text-tab') analyzeText();
+        return;
+      }
+      if (e.altKey && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); switchTab(TABS[Number(e.key) - 1], true); return; }
+      if (!typing && e.key === '?') { e.preventDefault(); showShortcuts(); }
+    });
+    window.addEventListener('hashchange', () => switchTab(location.hash.slice(1) + '-tab'));
+    window.addEventListener('beforeunload', (e) => { if (imageState.running || textState.running) { e.preventDefault(); e.returnValue = ''; } });
+
+    buildGauge('imgGauge', 'image');
+    buildGauge('txtGauge', 'text');
+    if (location.hash) switchTab(location.hash.slice(1) + '-tab');
+    updateHistoryCount();
+    renderActiveImage();
+    updateTextCounter();
+    loadConfig();
+    loadBenchmarks();
+    pollHealth();
+    setInterval(() => { if (!document.hidden) pollHealth(); }, 30000);
+  })();
+  </script>
+</body>
+</html>

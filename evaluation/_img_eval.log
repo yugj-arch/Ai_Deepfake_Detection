@@ -1,0 +1,115 @@
+2026-11-04 16:04:46,768 [INFO] Initialized Forensics Engine on device: cuda
+2026-11-04 16:04:49,367 [INFO] EfficientNet-B0: 4,027,850 trainable parameters out of 4,336,510 (92.9%)
+2026-11-04 16:04:50,216 [INFO] Loaded trained EfficientNet-B0 weights from C:\Users\yugj3\Downloads\ai-forensics-dashboard\checkpoints\efficientnet_b0_best.pt
+2026-11-04 16:04:59,299 [INFO] HTTP Request: HEAD https://huggingface.co/microsoft/deberta-v3-base/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-04 16:04:59,300 [WARNING] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-04 16:04:59,308 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/deberta-v3-base/8ccc9b6f36199bec6961081d44eb72fb3f7353f3/config.json "HTTP/1.1 200 OK"
+2026-11-04 16:04:59,847 [INFO] HTTP Request: HEAD https://huggingface.co/microsoft/deberta-v3-base/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]Loading weights: 100%|██████████| 198/198 [00:00<00:00, 39783.10it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-base
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+lm_predictions.lm_head.bias             | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED |  | 
+mask_predictions.classifier.weight      | UNEXPECTED |  | 
+mask_predictions.classifier.bias        | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED |  | 
+mask_predictions.dense.weight           | UNEXPECTED |  | 
+mask_predictions.dense.bias             | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+2026-11-04 16:04:59,984 [INFO] DeBERTa-v3: 43,020,930 trainable params out of 183,930,498 (23.4%)
+2026-11-04 16:05:00,074 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base "HTTP/1.1 200 OK"
+2026-11-04 16:05:00,289 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base/commits/main "HTTP/1.1 200 OK"
+2026-11-04 16:05:00,524 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base/discussions?p=0 "HTTP/1.1 200 OK"
+2026-11-04 16:05:00,715 [INFO] HTTP Request: HEAD https://huggingface.co/microsoft/deberta-v3-base/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:00,727 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/deberta-v3-base/8ccc9b6f36199bec6961081d44eb72fb3f7353f3/config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:00,741 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base/commits/refs%2Fpr%2F14 "HTTP/1.1 200 OK"
+2026-11-04 16:05:00,952 [INFO] HTTP Request: HEAD https://huggingface.co/microsoft/deberta-v3-base/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:00,965 [INFO] HTTP Request: HEAD https://huggingface.co/microsoft/deberta-v3-base/resolve/refs%2Fpr%2F14/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:00,967 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/deberta-v3-base/8ccc9b6f36199bec6961081d44eb72fb3f7353f3/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:01,183 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:01,183 [INFO] HTTP Request: HEAD https://huggingface.co/microsoft/deberta-v3-base/resolve/refs%2Fpr%2F14/model.safetensors "HTTP/1.1 302 Found"
+2026-11-04 16:05:01,396 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-11-04 16:05:01,917 [INFO] HTTP Request: GET https://huggingface.co/api/models/microsoft/deberta-v3-base "HTTP/1.1 200 OK"
+2026-11-04 16:05:02,390 [INFO] HTTP Request: HEAD https://huggingface.co/openai-community/gpt2/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:02,398 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai-community/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:02,631 [INFO] HTTP Request: HEAD https://huggingface.co/openai-community/gpt2/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:02,639 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai-community/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/tokenizer_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:02,852 [INFO] HTTP Request: GET https://huggingface.co/api/models/openai-community/gpt2/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:03,078 [INFO] HTTP Request: GET https://huggingface.co/api/models/openai-community/gpt2/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-11-04 16:05:03,518 [INFO] HTTP Request: HEAD https://huggingface.co/openai-community/gpt2/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:03,527 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai-community/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/config.json "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 5053.30it/s]
+2026-11-04 16:05:03,862 [INFO] HTTP Request: HEAD https://huggingface.co/openai-community/gpt2/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:03,871 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai-community/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/generation_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:04,777 [INFO] HTTP Request: HEAD https://huggingface.co/openai-community/gpt2-medium/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:04,788 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai-community/gpt2-medium/6dcaa7a952f72f9298047fd5137cd6e4f05f41da/config.json "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3513.46it/s]
+2026-11-04 16:05:05,200 [INFO] HTTP Request: HEAD https://huggingface.co/openai-community/gpt2-medium/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:05,211 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/openai-community/gpt2-medium/6dcaa7a952f72f9298047fd5137cd6e4f05f41da/generation_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:07,082 [INFO] Loaded learned text detector (GPT-2 surprisal + stylometry)
+2026-11-04 16:05:07,374 [INFO] HTTP Request: HEAD https://huggingface.co/haywoodsloan/ai-image-detector-deploy/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:07,598 [INFO] HTTP Request: HEAD https://huggingface.co/haywoodsloan/ai-image-detector-deploy/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:07,607 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/haywoodsloan/ai-image-detector-deploy/4ae1822603cb1ec980c217cfde1ef1b8e0477a16/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:07,843 [INFO] HTTP Request: HEAD https://huggingface.co/haywoodsloan/ai-image-detector-deploy/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:08,069 [INFO] HTTP Request: HEAD https://huggingface.co/haywoodsloan/ai-image-detector-deploy/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:08,078 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/haywoodsloan/ai-image-detector-deploy/4ae1822603cb1ec980c217cfde1ef1b8e0477a16/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:08,302 [INFO] HTTP Request: HEAD https://huggingface.co/haywoodsloan/ai-image-detector-deploy/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:08,312 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/haywoodsloan/ai-image-detector-deploy/4ae1822603cb1ec980c217cfde1ef1b8e0477a16/config.json "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 6487.95it/s]
+2026-11-04 16:05:09,823 [INFO] HTTP Request: HEAD https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:10,052 [INFO] HTTP Request: HEAD https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:10,065 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Ateeqq/ai-vs-human-image-detector/60e82406916921b823616bee33397baab38af3f0/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:10,285 [INFO] HTTP Request: HEAD https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:10,504 [INFO] HTTP Request: HEAD https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:10,517 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Ateeqq/ai-vs-human-image-detector/60e82406916921b823616bee33397baab38af3f0/preprocessor_config.json "HTTP/1.1 200 OK"
+2026-11-04 16:05:10,728 [INFO] HTTP Request: HEAD https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-04 16:05:10,739 [INFO] HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Ateeqq/ai-vs-human-image-detector/60e82406916921b823616bee33397baab38af3f0/config.json "HTTP/1.1 200 OK"
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49406. This may result in unexpected behavior.
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49407. This may result in unexpected behavior.
+Loading weights:   0%|          | 0/210 [00:00<?, ?it/s]Loading weights: 100%|██████████| 210/210 [00:00<00:00, 3182.35it/s]
+2026-11-04 16:05:11,715 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:11,941 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/main/preprocessor_config.json "HTTP/1.1 302 Found"
+2026-11-04 16:05:12,189 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:12,420 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/main/preprocessor_config.json "HTTP/1.1 302 Found"
+2026-11-04 16:05:12,717 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/main/config.json "HTTP/1.1 302 Found"
+2026-11-04 16:05:12,967 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:13,205 [INFO] HTTP Request: GET https://huggingface.co/api/models/umm-maybe/AI-image-detector "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/425 [00:00<?, ?it/s]Loading weights: 100%|██████████| 425/425 [00:00<00:00, 28768.91it/s]
+2026-11-04 16:05:13,431 [INFO] HTTP Request: GET https://huggingface.co/api/models/umm-maybe/AI-image-detector/commits/main "HTTP/1.1 200 OK"
+2026-11-04 16:05:13,655 [INFO] HTTP Request: GET https://huggingface.co/api/models/umm-maybe/AI-image-detector/discussions?p=0 "HTTP/1.1 200 OK"
+2026-11-04 16:05:13,878 [INFO] HTTP Request: GET https://huggingface.co/api/models/umm-maybe/AI-image-detector/commits/refs%2Fpr%2F4 "HTTP/1.1 200 OK"
+2026-11-04 16:05:13,966 [INFO] Loaded image detector ensemble: ['ai-image-detector-deploy', 'ai-vs-human-image-detector', 'AI-image-detector']
+2026-11-04 16:05:14,098 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/refs%2Fpr%2F4/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+2026-11-04 16:05:14,326 [INFO] HTTP Request: HEAD https://huggingface.co/umm-maybe/AI-image-detector/resolve/refs%2Fpr%2F4/model.safetensors "HTTP/1.1 302 Found"
+img 0
+img 50
+img 100
+img 150
+img 200
+C:\Users\yugj3\AppData\Roaming\Python\Python313\site-packages\PIL\Image.py:1134: UserWarning: Palette images with Transparency expressed in bytes should be converted to RGBA images
+  warnings.warn(
+img 250
+skipped undecodable: 0
+ signal AUC detector_AI-image-detector 0.731
+ signal AUC detector_ai-image-detector-deploy 0.862
+ signal AUC detector_ai-vs-human-image-detector 0.790
+ signal AUC detector_ensemble      0.885
+ signal AUC efficientnet           0.500
+ signal AUC spectral_forensics     0.449
+
+=== IMAGE: web AI art vs real art (different domain than faces)  (n=300: 150 human/real, 150 AI) ===
+ AUC                       0.885
+ accuracy @0.5             0.780
+ TPR (AI caught)           0.793
+ FPR (human flagged AI)    0.233
+ abstain (INCONCLUSIVE)    0.170
+ accuracy on decided       0.847   FPR decided 0.174
+ best threshold 0.58      acc 0.803

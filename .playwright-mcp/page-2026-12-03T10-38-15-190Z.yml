@@ -1,0 +1,56 @@
+- generic [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e8]:
+      - heading "AI Forensics Sentinel" [level=1] [ref=f1e9]
+      - generic [ref=f1e10]: Transfer Learning & Spectral Artifact Analysis
+    - generic [ref=f1e11]:
+      - button "Shortcuts ?" [ref=f1e12] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=f1e13]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded Face specialist (Grad-CAM): loaded Cached results: 2" [ref=f1e14]':
+        - generic [ref=f1e16]: ONLINE · CUDA · 3/3 DETECTORS
+  - tablist "Analysis mode" [ref=f1e18]:
+    - tab "Image Deepfake Detection" [selected] [ref=f1e19] [cursor=pointer]
+    - tab "AI Text & LLM Detection" [ref=f1e24] [cursor=pointer]
+    - tab "Case History 6" [ref=f1e28] [cursor=pointer]:
+      - text: Case History
+      - generic [ref=f1e33]: "6"
+  - main [ref=f1e34]:
+    - tabpanel "Image Deepfake Detection" [ref=f1e35]:
+      - generic [ref=f1e36]:
+        - generic [ref=f1e37]:
+          - generic [ref=f1e38]: Image Forensic Ingestion
+          - generic [ref=f1e42]: Upload one or many images. Drag & drop, browse, or paste from clipboard (Ctrl+V).
+          - 'button "Add images: drop files here or press Enter to browse" [active] [ref=f1e43] [cursor=pointer]':
+            - paragraph [ref=f1e48]: Drop or click to add more images
+          - list "Image queue" [ref=f1e49]:
+            - listitem [ref=f1e50]:
+              - 'button "Image 1: ai_000.png — pending" [ref=f1e51] [cursor=pointer]':
+                - generic [ref=f1e52]: NEW
+              - button "Remove ai_000.png" [ref=f1e53] [cursor=pointer]: ×
+            - listitem [ref=f1e54]:
+              - 'button "Image 2: real_000.png — pending" [ref=f1e55] [cursor=pointer]':
+                - generic [ref=f1e56]: NEW
+              - button "Remove real_000.png" [ref=f1e57] [cursor=pointer]: ×
+          - generic [ref=f1e58]:
+            - img "Selected image preview" [ref=f1e60]
+            - generic [ref=f1e61]: real_000.png · 106.5 KB · image/png · 256×256 px
+            - generic [ref=f1e62]:
+              - button "Replace / Re-upload" [ref=f1e63] [cursor=pointer]
+              - button "+ Add more" [ref=f1e69] [cursor=pointer]
+              - button "Remove" [ref=f1e70] [cursor=pointer]
+              - button "Clear all" [ref=f1e71] [cursor=pointer]
+          - generic [ref=f1e72]:
+            - generic [ref=f1e73]: "Demo samples:"
+            - button "Camera-EXIF sample (Apple iPhone tags)" [ref=f1e74] [cursor=pointer]
+            - button "Generator-tagged sample (GAN grid + SD metadata)" [ref=f1e75] [cursor=pointer]
+          - button "Analyze all 2 queued images" [ref=f1e77] [cursor=pointer]
+          - generic [ref=f1e79]: Ctrl+Enter analyze · Ctrl+V paste image · Esc cancel
+        - generic [ref=f1e80]:
+          - generic [ref=f1e81]: Forensic Diagnostic Readout
+          - generic [ref=f1e85]: Calibrated detector ensemble, spectral forensics, Grad-CAM and provenance metadata
+          - paragraph [ref=f1e90]: "\"real_000.png\" is ready. Press Analyze to run the forensic scan."
+  - contentinfo [ref=f1e91]: Automated detection is probabilistic and is not proof of origin. Uploaded files are analysed in memory and are not stored by the server.
+  - status [ref=f1e93]:
+    - generic [ref=f1e94]: 2 images queued. Use "Analyze all" to scan them in sequence.
+    - button "Dismiss" [ref=f1e95] [cursor=pointer]: ×

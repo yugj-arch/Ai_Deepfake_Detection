@@ -1,0 +1,15 @@
+{
+  "models": [
+    "haywoodsloan/ai-image-detector-deploy",
+    "Ateeqq/ai-vs-human-image-detector",
+    "umm-maybe/AI-image-detector"
+  ],
+  "coef": [
+    0.17865446813942001,
+    0.10269921364796472,
+    0.23796659755706867
+  ],
+  "intercept": -0.7146378502064946,
+  "fit_n": 300,
+  "fit_source": "web AI-art vs real-art holdout (Hemg/AI-Generated-vs-Real-Images-Datasets)"
+}

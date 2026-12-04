@@ -1,0 +1,42 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e4]:
+      - heading "Sentinel" [level=1] [ref=f1e5]
+      - generic [ref=f1e6]: Image and text checks
+    - navigation [ref=f1e7]:
+      - tablist "Sections" [ref=f1e8]:
+        - tab "Overview" [ref=f1e9] [cursor=pointer]
+        - tab "Check an image" [selected] [ref=f1e10] [cursor=pointer]
+        - tab "Check text" [ref=f1e11] [cursor=pointer]
+        - tab "Case history 11" [ref=f1e12] [cursor=pointer]:
+          - text: Case history
+          - generic [ref=f1e13]: "11"
+    - generic [ref=f1e14]:
+      - button "Shortcuts ?" [ref=f1e15] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=f1e16]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded Face specialist (Grad-CAM): loaded Cached results: 5" [ref=f1e17]':
+        - generic [ref=f1e19]: Online · CUDA · 3/3 detectors
+  - main [ref=f1e20]:
+    - tabpanel "Check an image" [ref=f1e21]:
+      - generic [ref=f1e22]:
+        - heading "Check an image" [level=2] [ref=f1e23]
+        - paragraph [ref=f1e24]: Add a photo. You will see how likely it is that AI made it, and why.
+      - generic [ref=f1e25]:
+        - generic [ref=f1e26]:
+          - generic [ref=f1e27]: Your image
+          - generic [ref=f1e28]: Add one photo or several. You can also paste one (Ctrl+V).
+          - 'button "Add images: drop files here or press Enter to browse" [ref=f1e29] [cursor=pointer]':
+            - paragraph [ref=f1e34]: Drop photos here, or click to choose
+            - generic [ref=f1e35]: BMP, GIF, JPEG, PNG, PPM, TIFF, WEBP · up to 15.00 MB each · up to 25 files
+          - generic [ref=f1e36]:
+            - generic [ref=f1e37]: "Try a sample:"
+            - button "Sample with camera metadata" [ref=f1e38] [cursor=pointer]
+            - button "Sample with AI generator tag" [ref=f1e39] [cursor=pointer]
+          - button "Analyze image" [ref=f1e41] [cursor=pointer]
+          - generic [ref=f1e43]: Ctrl+Enter analyze · Ctrl+V paste image · Esc cancel
+        - generic [ref=f1e44]:
+          - generic [ref=f1e45]: Result
+          - generic [ref=f1e46]: What we found
+          - paragraph [ref=f1e54]: No photo yet. Add one and the result shows up here.
+  - contentinfo [ref=f1e55]: These results are estimates and do not prove where something came from. The server reads your files in memory and does not keep them.

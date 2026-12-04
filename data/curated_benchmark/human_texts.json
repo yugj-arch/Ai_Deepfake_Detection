@@ -1,0 +1,58 @@
+[
+  {
+    "id": "human_01",
+    "category": "conversational",
+    "label": 0,
+    "title": "Casual Review & Reaction",
+    "text": "Honestly, I wasn't expecting much from the new coffee place on 4th street, but wow! The barista recommended an oat cortado with cardamom, and it was so good. My friend ordered the cold brew and thought it was a bit sour, but she's always super picky about her roast. Definitely coming back next Saturday morning if the line isn't around the block like today."
+  },
+  {
+    "id": "human_02",
+    "category": "technical_engineering",
+    "label": 0,
+    "title": "Developer Debugging Log",
+    "text": "Ran into a bizarre bug with our Postgres connection pool this afternoon. Turns out one of our cron workers was leaking socket descriptors because the finally block didn't close the cursor properly when an SSL timeout hit. I spun up Wireshark, traced the TCP resets, and patched the connection cleanup handler. CPU usage dropped back to 4% immediately after deploy."
+  },
+  {
+    "id": "human_03",
+    "category": "student_essay",
+    "label": 0,
+    "title": "High School History Reflection",
+    "text": "When we visited the local maritime museum last month, what struck me most wasn't the big ship models or the old navigation clocks—it was the handwritten letters from sailors. You could see the water stains on the paper from over eighty years ago. It made history feel like real people rather than just memorizing dates for the midterms next week."
+  },
+  {
+    "id": "human_04",
+    "category": "personal_story",
+    "label": 0,
+    "title": "Weekend Hiking Journal",
+    "text": "We started the trail at 6:30 AM before the fog burned off. My boots were soaked within twenty minutes from the dew on the ferns, but reaching the ridge was totally worth it. We sat on the rocks, split a slightly squished peanut butter sandwich, and watched two hawks circling below us. My knees are killing me now, but I'd do it again in a heartbeat."
+  },
+  {
+    "id": "human_05",
+    "category": "opinion_blog",
+    "label": 0,
+    "title": "Thoughts on Modern Film Pacing",
+    "text": "Anyone else tired of every single action movie being three hours long? I watched an old 90s thriller yesterday—it was ninety-five minutes, lean, tight, and didn't waste a single frame on bloated CGI battles. You cared about the characters because their motives were straightforward and the stakes felt grounded. Sometimes less really is more."
+  },
+  {
+    "id": "human_06",
+    "category": "spontaneous_social",
+    "label": 0,
+    "title": "Late Night Message",
+    "text": "Hey, don't worry about picking up the projector tomorrow! Dave said he can bring his from the lab since he's already driving in. Just grab the HDMI adapters if you can find them in the bin near your desk. See ya at the venue around 10ish!"
+  },
+  {
+    "id": "human_07",
+    "category": "scientific_paper",
+    "label": 0,
+    "title": "Laboratory Catalyst Analysis",
+    "text": "We evaluated the performance of our catalyst over a continuous 72-hour operating window. While initial yields matched theoretical expectations, a sudden drop in selectivity occurred near the 48-hour mark, likely due to carbon deposition on the active cobalt sites. Further TEM analysis confirms this hypothesis, as shown in Figure 4."
+  },
+  {
+    "id": "human_08",
+    "category": "encyclopedic_history",
+    "label": 0,
+    "title": "Historical Spaceflight Archive",
+    "text": "The Apollo program was the third United States human spaceflight program carried out by NASA. It succeeded in landing the first humans on the Moon in 1969. During the Apollo 11 mission, astronauts Neil Armstrong and Buzz Aldrin landed their Apollo Lunar Module and walked on the lunar surface, while Michael Collins remained in lunar orbit."
+  }
+]

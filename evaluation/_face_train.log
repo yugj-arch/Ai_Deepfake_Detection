@@ -1,0 +1,24 @@
+Downloading: "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth" to C:\Users\yugj3/.cache\torch\hub\checkpoints\efficientnet_b0_rwightman-7f5810bc.pth
+ep0 it0/188 loss 0.721
+ep0 it50/188 loss 0.574
+ep0 it100/188 loss 0.386
+ep0 it150/188 loss 0.163
+== epoch 0 val AUC 0.9819 acc 0.9140
+saved
+ep1 it0/188 loss 0.229
+ep1 it50/188 loss 0.080
+ep1 it100/188 loss 0.249
+ep1 it150/188 loss 0.108
+== epoch 1 val AUC 0.9938 acc 0.9560
+saved
+ep2 it0/188 loss 0.111
+ep2 it50/188 loss 0.107
+ep2 it100/188 loss 0.045
+ep2 it150/188 loss 0.106
+== epoch 2 val AUC 0.9967 acc 0.9730
+saved
+ep3 it0/188 loss 0.083
+ep3 it50/188 loss 0.234
+ep3 it100/188 loss 0.042
+ep3 it150/188 loss 0.056
+== epoch 3 val AUC 0.9965 acc 0.9700

@@ -1,0 +1,163 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e8]:
+      - heading "AI Forensics Sentinel" [level=1] [ref=e9]
+      - generic [ref=e10]: Transfer Learning & Spectral Artifact Analysis
+    - generic [ref=e11]:
+      - button "Shortcuts ?" [ref=e12] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=e13]: "?"
+      - status "The /health endpoint did not respond." [ref=e70]:
+        - generic [ref=e16]: BACKEND OFFLINE
+  - tablist "Analysis mode" [ref=e18]:
+    - tab "Image Deepfake Detection" [selected] [ref=e19] [cursor=pointer]
+    - tab "AI Text & LLM Detection" [ref=e24] [cursor=pointer]
+    - tab "Case History 4" [ref=e71] [cursor=pointer]:
+      - text: Case History
+      - generic [ref=e33]: "4"
+  - main [ref=e34]:
+    - tabpanel "Image Deepfake Detection" [ref=e35]:
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]: Image Forensic Ingestion
+          - generic [ref=e42]: Upload one or many images. Drag & drop, browse, or paste from clipboard (Ctrl+V).
+          - 'button "Add images: drop files here or press Enter to browse" [ref=e43] [cursor=pointer]':
+            - paragraph [ref=e48]: Drop or click to add more images
+          - generic [ref=e72]:
+            - img "Selected image preview" [ref=e74]
+            - generic [ref=e75]: demo_camera_exif.jpg · 14.8 KB · image/jpeg · 256×256 px
+            - generic [ref=e76]:
+              - button "Replace / Re-upload" [ref=e77] [cursor=pointer]
+              - button "+ Add more" [ref=e83] [cursor=pointer]
+              - button "Remove" [ref=e84] [cursor=pointer]
+          - generic [ref=e50]:
+            - generic [ref=e51]: "Demo samples:"
+            - button "Camera-EXIF sample (Apple iPhone tags)" [ref=e52] [cursor=pointer]
+            - button "Generator-tagged sample (GAN grid + SD metadata)" [ref=e53] [cursor=pointer]
+          - button "Re-run scan on this image" [ref=e85] [cursor=pointer]
+          - generic [ref=e57]: Ctrl+Enter analyze · Ctrl+V paste image · Esc cancel
+        - generic [ref=e58]:
+          - generic [ref=e59]: Forensic Diagnostic Readout
+          - generic [ref=e63]: Calibrated detector ensemble, spectral forensics, Grad-CAM and provenance metadata
+          - generic [ref=e86]:
+            - generic [ref=e87]:
+              - button "Re-analyze" [ref=e88] [cursor=pointer]
+              - button "Copy summary" [ref=e89] [cursor=pointer]
+              - button "Download JSON" [ref=e90] [cursor=pointer]
+              - button "Print / PDF" [ref=e91] [cursor=pointer]
+            - generic [ref=e92]:
+              - img "AI likelihood gauge" [ref=e93]:
+                - generic [ref=e99]: REAL
+                - generic [ref=e100]: AI
+              - generic [ref=e103]: 42.8%
+              - generic [ref=e104]: AI likelihood · amber band = inconclusive
+              - generic [ref=e105]: INCONCLUSIVE — LEANS AUTHENTIC
+            - generic [ref=e106]: Forensic signal metrics
+            - generic [ref=e107]:
+              - generic "High-to-low frequency energy ratio of the 2D FFT" [ref=e108]:
+                - generic [ref=e109]: FFT spectral ratio
+                - generic [ref=e110]: "0.682"
+              - generic "Peak-to-average ratio of the power spectrum; periodic spikes suggest upsampling" [ref=e111]:
+                - generic [ref=e112]: FFT peak/avg
+                - generic [ref=e113]: "1.49"
+              - generic "Count of high-frequency spectral spikes" [ref=e114]:
+                - generic [ref=e115]: HF spikes
+                - generic [ref=e116]: "67"
+              - generic "Laplacian high-pass residual variance (sensor grain)" [ref=e117]:
+                - generic [ref=e118]: Noise residual var
+                - generic [ref=e119]: "206.69"
+              - generic "Noise in flat regions; very low values suggest generative smoothing" [ref=e120]:
+                - generic [ref=e121]: Flat-region var
+                - generic [ref=e122]: "2.14"
+              - generic "Texture-to-flat noise disparity ratio" [ref=e123]:
+                - generic [ref=e124]: Texture disparity
+                - generic [ref=e125]: "1233"
+              - generic "Negative values indicate checkerboard (transposed-conv) patterns" [ref=e126]:
+                - generic [ref=e127]: Lag-2 autocorr
+                - generic [ref=e128]: "-0.292"
+              - generic "Periodic grid energy relative to the median" [ref=e129]:
+                - generic [ref=e130]: Grid spike ratio
+                - generic [ref=e131]: "1.16"
+              - generic "Bayer colour-filter gradient coupling; cameras score high" [ref=e132]:
+                - generic [ref=e133]: CFA correlation
+                - generic [ref=e134]: "0.989"
+            - generic [ref=e135]:
+              - generic [ref=e136]: Grad-CAM attention
+              - group "Heatmap view" [ref=e137]:
+                - button "Slider" [pressed] [ref=e138] [cursor=pointer]
+                - button "Side by side" [ref=e139] [cursor=pointer]
+            - generic [ref=e141]:
+              - generic [ref=e142]:
+                - img "Input image" [ref=e143]
+                - img "Grad-CAM heatmap overlay" [ref=e144]
+              - 'slider "Reveal heatmap: drag to compare original and Grad-CAM" [ref=e145]': "50"
+              - generic [ref=e146]:
+                - generic [ref=e147]: ◀ original
+                - generic [ref=e148]: heatmap ▶
+            - generic [ref=e149]: Key findings
+            - list [ref=e150]:
+              - listitem [ref=e151]: Authentic optical camera hardware profile verified (Apple)
+              - listitem [ref=e152]: "Generative upsampling checkerboard resonance detected (Autocorr: -0.292, Grid ratio: 1.16)"
+              - listitem [ref=e153]: "Artificial flat-region smoothing detected (Flat Var: 2.1, Disparity: 1232.8)"
+              - listitem [ref=e154]: "Authentic optical Bayer filter chromatic alignment (CFA Corr: 0.99)"
+              - listitem [ref=e155]: Calibrated detector ensemble scores 43% AI
+            - generic [ref=e156]: Provenance & chain of custody
+            - table [ref=e158]:
+              - row [ref=e159]:
+                - rowheader "SHA-256" [ref=e160]
+                - cell [ref=e161]:
+                  - generic [ref=e162]:
+                    - code [ref=e163]: a465680feca22b769923e002ec6fe95f9c30de4afef8531b61ea8238bfe82919
+                    - button "Copy" [ref=e164] [cursor=pointer]
+              - row [ref=e165]:
+                - rowheader "File" [ref=e166]
+                - cell "demo_camera_exif.jpg · 14.8 KB · JPEG" [ref=e167]
+              - row [ref=e168]:
+                - rowheader "C2PA / Content Credentials" [ref=e169]
+                - cell "Not detected" [ref=e170]
+              - row [ref=e171]:
+                - rowheader "Camera EXIF" [ref=e172]
+                - cell "Present" [ref=e173]
+              - row [ref=e174]:
+                - rowheader "Camera brand marker" [ref=e175]
+                - cell "Apple" [ref=e176]
+              - row [ref=e177]:
+                - rowheader "EXIF make" [ref=e178]
+                - cell "Apple" [ref=e179]
+              - row [ref=e180]:
+                - rowheader "EXIF model" [ref=e181]
+                - cell "iPhone 15 Pro" [ref=e182]
+              - row [ref=e183]:
+                - rowheader "EXIF datetime" [ref=e184]
+                - cell "2026:10:14 14:22:00" [ref=e185]
+              - row [ref=e186]:
+                - rowheader "Metadata caveat" [ref=e187]
+                - cell "Metadata is easily stripped or forged; absence is not evidence of authenticity." [ref=e188]
+            - paragraph [ref=e189]: "Forensic Assessment: INCONCLUSIVE (leans authentic). Confidence: 57.2%. Key findings: Authentic optical camera hardware profile verified (Apple); Generative upsampling checkerboard resonance detected (Autocorr: -0.292, Grid ratio: 1.16); Artificial flat-region smoothing detected (Flat Var: 2.1, Disparity: 1232.8); Authentic optical Bayer filter chromatic alignment (CFA Corr: 0.99); Calibrated detector ensemble scores 43% AI."
+            - generic [ref=e190]:
+              - generic [ref=e191]:
+                - generic [ref=e192]: "Reliability: LOW"
+                - generic [ref=e193]: Verdict confidence 57.2%
+                - generic [ref=e194]: 2540 ms
+                - generic [ref=e195]: 256×256 px
+                - generic [ref=e196]: v2.0.0
+              - generic [ref=e197]:
+                - generic [ref=e198]: efficientnet
+                - generic [ref=e201]: 53%
+              - generic [ref=e202]:
+                - generic [ref=e203]: spectral forensics
+                - generic [ref=e206]: 79%
+              - generic [ref=e207]:
+                - generic [ref=e208]: detector ai-image-detector-deploy
+                - generic [ref=e211]: 90%
+              - generic [ref=e212]:
+                - generic [ref=e213]: detector ai-vs-human-image-detector
+                - generic [ref=e216]: 100%
+              - generic [ref=e217]:
+                - generic [ref=e218]: detector AI-image-detector
+                - generic [ref=e221]: 4%
+              - generic [ref=e222]:
+                - generic [ref=e223]: detector ensemble
+                - generic [ref=e226]: 43%
+              - generic [ref=e227]: Automated detection is probabilistic and is not proof of origin; corroborate with other evidence.
+  - contentinfo [ref=e69]: Automated detection is probabilistic and is not proof of origin. Uploaded files are analysed in memory and are not stored by the server.

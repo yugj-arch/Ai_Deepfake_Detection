@@ -1,0 +1,55 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - heading "Sentinel" [level=1] [ref=e5]
+      - generic [ref=e6]: Image and text checks
+    - navigation [ref=e7]:
+      - tablist "Sections" [ref=e8]:
+        - tab "Overview" [selected] [ref=e9] [cursor=pointer]
+        - tab "Check an image" [ref=e10] [cursor=pointer]
+        - tab "Check text" [ref=e11] [cursor=pointer]
+        - tab "Case history 0" [ref=e12] [cursor=pointer]:
+          - text: Case history
+          - generic [ref=e13]: "0"
+    - generic [ref=e14]:
+      - button "Shortcuts ?" [ref=e15] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=e16]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded Face specialist (Grad-CAM): loaded Cached results: 1" [ref=e17]':
+        - generic [ref=e19]: Online · CUDA · 3/3 detectors
+  - main [ref=e20]:
+    - tabpanel "Overview" [ref=e21]:
+      - generic [ref=e22]:
+        - heading "Check a photo or a piece of writing" [level=2] [ref=e23]
+        - paragraph [ref=e24]: Sentinel estimates how likely it is that AI made it, and shows you why. Use the result as a lead to follow up. It is not proof.
+        - generic [ref=e25]:
+          - button "Check an image" [ref=e26] [cursor=pointer]
+          - button "Check text" [ref=e27] [cursor=pointer]
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - heading "Recent checks" [level=3] [ref=e30]
+          - list [ref=e31]:
+            - listitem [ref=e32]: Nothing here yet. Your checks will show up in this list.
+        - generic [ref=e33]:
+          - heading "0 checks so far" [level=3] [ref=e34]
+          - list [ref=e36]:
+            - listitem [ref=e37]:
+              - generic [ref=e39]: AI-generated
+              - generic [ref=e40]: "0"
+            - listitem [ref=e41]:
+              - generic [ref=e43]: Authentic or human
+              - generic [ref=e44]: "0"
+            - listitem [ref=e45]:
+              - generic [ref=e47]: Inconclusive
+              - generic [ref=e48]: "0"
+          - heading "How to read a result" [level=3] [ref=e49]
+          - generic [ref=e50]:
+            - term [ref=e51]: Likely AI-generated
+            - definition [ref=e52]: The signals point to AI. Check where the file or text came from before you act.
+            - term [ref=e53]: Likely authentic or human
+            - definition [ref=e54]: We found little sign of AI. That does not rule it out.
+            - term [ref=e55]: Inconclusive
+            - definition [ref=e56]: The score fell in the middle, so we can't tell either way.
+            - term [ref=e57]: Reliability
+            - definition [ref=e58]: Short text and small images give weaker results.
+  - contentinfo [ref=e59]: These results are estimates and do not prove where something came from. The server reads your files in memory and does not keep them.

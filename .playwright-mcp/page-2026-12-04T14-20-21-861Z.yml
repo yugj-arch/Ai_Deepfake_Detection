@@ -1,0 +1,171 @@
+- generic [ref=f2e1]:
+  - banner [ref=f2e2]:
+    - generic [ref=f2e8]:
+      - heading "Sentinel" [level=1] [ref=f2e9]
+      - generic [ref=f2e10]: AI content forensics
+    - navigation [ref=f2e11]:
+      - tablist "Sections" [ref=f2e12]:
+        - tab "Overview" [ref=f2e13] [cursor=pointer]
+        - tab "Check an image" [active] [selected] [ref=f2e19] [cursor=pointer]
+        - tab "Check text" [ref=f2e24] [cursor=pointer]
+        - tab "Case history 9" [ref=f2e142] [cursor=pointer]:
+          - text: Case history
+          - generic [ref=f2e33]: "9"
+    - generic [ref=f2e34]:
+      - button "Shortcuts ?" [ref=f2e35] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=f2e36]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded Face specialist (Grad-CAM): loaded Cached results: 0" [ref=f2e37]':
+        - generic [ref=f2e39]: Online · CUDA · 3/3 detectors
+  - main [ref=f2e40]:
+    - tabpanel "Check an image" [ref=f2e143]:
+      - generic [ref=f2e144]:
+        - heading "Check an image" [level=2] [ref=f2e145]
+        - paragraph [ref=f2e146]: Add a photo to see how likely it is AI-generated and which signals say so.
+      - generic [ref=f2e147]:
+        - generic [ref=f2e148]:
+          - generic [ref=f2e149]: Your image
+          - generic [ref=f2e153]: Upload one or many images. Drag & drop, browse, or paste from clipboard (Ctrl+V).
+          - 'button "Add images: drop files here or press Enter to browse" [ref=f2e154] [cursor=pointer]':
+            - paragraph [ref=f2e159]: Drop or click to add more images
+          - generic [ref=f2e160]:
+            - generic [ref=f2e161]:
+              - img "Selected image preview" [ref=f2e162]
+              - generic "Face analysed by the synthetic-face model": FACE · 0% AI
+            - generic [ref=f2e163]: demo_generator_tagged.png · 13.7 KB · image/png · 256×256 px
+            - generic [ref=f2e164]:
+              - button "Replace / Re-upload" [ref=f2e165] [cursor=pointer]
+              - button "+ Add more" [ref=f2e171] [cursor=pointer]
+              - button "Remove" [ref=f2e172] [cursor=pointer]
+          - generic [ref=f2e173]:
+            - generic [ref=f2e174]: "Try a sample:"
+            - button "Sample with camera metadata" [ref=f2e175] [cursor=pointer]
+            - button "Sample with AI generator tag" [ref=f2e176] [cursor=pointer]
+          - button "Re-run scan on this image" [ref=f2e178] [cursor=pointer]
+          - generic [ref=f2e180]: Ctrl+Enter analyze · Ctrl+V paste image · Esc cancel
+        - generic [ref=f2e181]:
+          - generic [ref=f2e182]: Result
+          - generic [ref=f2e186]: Likelihood, evidence and file details
+          - generic [ref=f2e187]:
+            - generic [ref=f2e188]:
+              - button "Re-analyze" [ref=f2e189] [cursor=pointer]
+              - button "Copy summary" [ref=f2e190] [cursor=pointer]
+              - button "Download JSON" [ref=f2e191] [cursor=pointer]
+              - button "Print / PDF" [ref=f2e192] [cursor=pointer]
+            - generic [ref=f2e193]:
+              - img "AI likelihood gauge" [ref=f2e194]:
+                - generic [ref=f2e200]: Real
+                - generic [ref=f2e201]: AI
+              - generic [ref=f2e204]: 50.0%
+              - generic [ref=f2e205]: AI likelihood · amber band = inconclusive
+              - generic [ref=f2e206]: Inconclusive, leans AI-generated
+            - generic [ref=f2e207]: Signal measurements
+            - generic [ref=f2e208]:
+              - generic "High-to-low frequency energy ratio of the 2D FFT" [ref=f2e209]:
+                - generic [ref=f2e210]: FFT spectral ratio
+                - generic [ref=f2e211]: "0.675"
+              - generic "Peak-to-average ratio of the power spectrum; periodic spikes suggest upsampling" [ref=f2e212]:
+                - generic [ref=f2e213]: FFT peak/avg
+                - generic [ref=f2e214]: "1.92"
+              - generic "Count of high-frequency spectral spikes" [ref=f2e215]:
+                - generic [ref=f2e216]: HF spikes
+                - generic [ref=f2e217]: "20"
+              - generic "Laplacian high-pass residual variance (sensor grain)" [ref=f2e218]:
+                - generic [ref=f2e219]: Noise residual var
+                - generic [ref=f2e220]: "1882"
+              - generic "Noise in flat regions; very low values suggest generative smoothing" [ref=f2e221]:
+                - generic [ref=f2e222]: Flat-region var
+                - generic [ref=f2e223]: "311.37"
+              - generic "Texture-to-flat noise disparity ratio" [ref=f2e224]:
+                - generic [ref=f2e225]: Texture disparity
+                - generic [ref=f2e226]: "18.04"
+              - generic "Negative values indicate checkerboard (transposed-conv) patterns" [ref=f2e227]:
+                - generic [ref=f2e228]: Lag-2 autocorr
+                - generic [ref=f2e229]: "0.141"
+              - generic "Periodic grid energy relative to the median" [ref=f2e230]:
+                - generic [ref=f2e231]: Grid spike ratio
+                - generic [ref=f2e232]: "0.808"
+              - generic "Bayer colour-filter gradient coupling; cameras score high" [ref=f2e233]:
+                - generic [ref=f2e234]: CFA correlation
+                - generic [ref=f2e235]: "0.985"
+            - generic [ref=f2e236]:
+              - generic [ref=f2e237]: Where the model looked
+              - group "Heatmap view" [ref=f2e238]:
+                - button "Slider" [pressed] [ref=f2e239] [cursor=pointer]
+                - button "Side by side" [ref=f2e240] [cursor=pointer]
+            - generic [ref=f2e242]:
+              - generic [ref=f2e243]:
+                - img "Input image" [ref=f2e244]
+                - img "Grad-CAM heatmap overlay" [ref=f2e245]
+              - 'slider "Reveal heatmap: drag to compare original and Grad-CAM" [ref=f2e246]': "50"
+              - generic [ref=f2e247]:
+                - generic [ref=f2e248]: ◀ original
+                - generic [ref=f2e249]: heatmap ▶
+            - generic [ref=f2e250]: Key findings
+            - list [ref=f2e251]:
+              - listitem [ref=f2e252]: Synthetic generator metadata watermark identified (Stable Diffusion)
+              - listitem [ref=f2e253]: Natural continuous spatial auto-correlation (no periodic GAN grid)
+              - listitem [ref=f2e254]: "Natural Poisson-Gaussian sensor grain across flat regions (Var: 311.4)"
+              - listitem [ref=f2e255]: "Authentic optical Bayer filter chromatic alignment (CFA Corr: 0.98)"
+              - listitem [ref=f2e256]: General AI-image ensemble scores 12% synthetic
+              - listitem [ref=f2e257]: Face found (192x192px); synthetic-face model scores 0%
+              - listitem [ref=f2e258]: Generator metadata record present (parameters)
+            - generic [ref=f2e259]: File details and provenance
+            - table [ref=f2e261]:
+              - row [ref=f2e262]:
+                - rowheader "SHA-256" [ref=f2e263]
+                - cell [ref=f2e264]:
+                  - generic [ref=f2e265]:
+                    - code [ref=f2e266]: 0a266e6f0a995027629abd6c6f5c5696683ef79de5a8a207178eec436fb9e8ee
+                    - button "Copy" [ref=f2e267] [cursor=pointer]
+              - row [ref=f2e268]:
+                - rowheader "File" [ref=f2e269]
+                - cell "demo_generator_tagged.png · 13.7 KB · PNG" [ref=f2e270]
+              - row [ref=f2e271]:
+                - rowheader "Generator signature" [ref=f2e272]
+                - cell "Stable Diffusion" [ref=f2e273]
+              - row [ref=f2e274]:
+                - rowheader "Face detected" [ref=f2e275]
+                - cell "Yes · 192×192 px at (29, 35) · face model 0% synthetic" [ref=f2e276]
+              - row [ref=f2e277]:
+                - rowheader "C2PA / Content Credentials" [ref=f2e278]
+                - cell "Not detected" [ref=f2e279]
+              - row [ref=f2e280]:
+                - rowheader "Camera EXIF" [ref=f2e281]
+                - cell "None" [ref=f2e282]
+              - row [ref=f2e283]:
+                - rowheader "Text chunk \"parameters\"" [ref=f2e284]
+                - 'cell "portrait photo, Steps: 30, Sampler: DPM++ 2M, CFG scale: 7, Seed: 1234, Model: Stable Diffusion XL" [ref=f2e285]'
+              - row [ref=f2e286]:
+                - rowheader "Metadata caveat" [ref=f2e287]
+                - cell "Metadata is easily stripped or forged; absence is not evidence of authenticity." [ref=f2e288]
+            - paragraph [ref=f2e289]: "Forensic Assessment: INCONCLUSIVE (leans synthetic). Confidence: 50.0%. Key findings: Synthetic generator metadata watermark identified (Stable Diffusion); Natural continuous spatial auto-correlation (no periodic GAN grid); Natural Poisson-Gaussian sensor grain across flat regions (Var: 311.4); Authentic optical Bayer filter chromatic alignment (CFA Corr: 0.98); General AI-image ensemble scores 12% synthetic; Face found (192x192px); synthetic-face model scores 0%; Generator metadata record present (parameters)."
+            - generic [ref=f2e290]:
+              - generic [ref=f2e291]:
+                - generic [ref=f2e292]: "Reliability: LOW"
+                - generic [ref=f2e293]: Verdict confidence 50%
+                - generic [ref=f2e294]: 2038 ms
+                - generic [ref=f2e295]: 256×256 px
+                - generic [ref=f2e296]: v2.0.0
+              - generic [ref=f2e297]:
+                - generic [ref=f2e298]: spectral forensics
+                - generic [ref=f2e301]: 81%
+              - generic [ref=f2e302]:
+                - generic [ref=f2e303]: detector ai-image-detector-deploy
+                - generic [ref=f2e306]: 1%
+              - generic [ref=f2e307]:
+                - generic [ref=f2e308]: detector ai-vs-human-image-detector
+                - generic [ref=f2e311]: 53%
+              - generic [ref=f2e312]:
+                - generic [ref=f2e313]: detector AI-image-detector
+                - generic [ref=f2e316]: 14%
+              - generic [ref=f2e317]:
+                - generic [ref=f2e318]: detector ensemble
+                - generic [ref=f2e321]: 12%
+              - generic [ref=f2e322]:
+                - generic [ref=f2e323]: face specialist
+                - generic [ref=f2e325]: 0%
+              - list [ref=f2e326]:
+                - listitem [ref=f2e327]: "Generator metadata found (parameters): strong provenance evidence of AI generation that the pixel detectors did not confirm. Metadata can be forged; verify independently."
+              - generic [ref=f2e328]: Automated detection is probabilistic and is not proof of origin; corroborate with other evidence.
+  - contentinfo [ref=f2e141]: Automated detection is probabilistic and is not proof of origin. Uploaded files are analysed in memory and are not stored by the server.

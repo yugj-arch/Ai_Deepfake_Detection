@@ -1,0 +1,42 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - heading "Sentinel" [level=1] [ref=e5]
+      - generic [ref=e6]: Image and text checks
+    - navigation [ref=e7]:
+      - tablist "Sections" [ref=e8]:
+        - tab "Overview" [ref=e9] [cursor=pointer]
+        - tab "Check an image" [selected] [ref=e10] [cursor=pointer]
+        - tab "Check text" [ref=e11] [cursor=pointer]
+        - tab "Case history 10" [ref=e12] [cursor=pointer]:
+          - text: Case history
+          - generic [ref=e13]: "10"
+    - generic [ref=e14]:
+      - button "Shortcuts ?" [ref=e15] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=e16]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded Face specialist (Grad-CAM): loaded Cached results: 4" [ref=e17]':
+        - generic [ref=e19]: Online · CUDA · 3/3 detectors
+  - main [ref=e20]:
+    - tabpanel "Check an image" [ref=e21]:
+      - generic [ref=e22]:
+        - heading "Check an image" [level=2] [ref=e23]
+        - paragraph [ref=e24]: Add a photo. You will see how likely it is that AI made it, and why.
+      - generic [ref=e25]:
+        - generic [ref=e26]:
+          - generic [ref=e27]: Your image
+          - generic [ref=e28]: Add one photo or several. You can also paste one (Ctrl+V).
+          - 'button "Add images: drop files here or press Enter to browse" [ref=e29] [cursor=pointer]':
+            - paragraph [ref=e34]: Drop photos here, or click to choose
+            - generic [ref=e35]: BMP, GIF, JPEG, PNG, PPM, TIFF, WEBP · up to 15.00 MB each · up to 25 files
+          - generic [ref=e36]:
+            - generic [ref=e37]: "Try a sample:"
+            - button "Sample with camera metadata" [ref=e38] [cursor=pointer]
+            - button "Sample with AI generator tag" [ref=e39] [cursor=pointer]
+          - button "Analyze image" [ref=e41] [cursor=pointer]
+          - generic [ref=e43]: Ctrl+Enter analyze · Ctrl+V paste image · Esc cancel
+        - generic [ref=e44]:
+          - generic [ref=e45]: Result
+          - generic [ref=e46]: What we found
+          - paragraph [ref=e54]: No image submitted for forensic analysis yet.
+  - contentinfo [ref=e55]: These results are estimates and do not prove where something came from. The server reads your files in memory and does not keep them.

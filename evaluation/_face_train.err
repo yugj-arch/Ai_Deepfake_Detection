@@ -1,0 +1,2 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  0%|          | 0.00/20.5M [00:00<?, ?B/s] 12%|█▏        | 2.38M/20.5M [00:00<00:00, 24.7MB/s] 24%|██▍       | 5.00M/20.5M [00:00<00:00, 26.0MB/s] 43%|████▎     | 8.88M/20.5M [00:00<00:00, 32.4MB/s] 59%|█████▊    | 12.0M/20.5M [00:00<00:00, 31.4MB/s] 78%|███████▊  | 16.0M/20.5M [00:00<00:00, 34.8MB/s] 96%|█████████▌| 19.6M/20.5M [00:00<00:00, 35.7MB/s]100%|██████████| 20.5M/20.5M [00:00<00:00, 33.2MB/s]

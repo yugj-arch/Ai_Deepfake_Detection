@@ -1,0 +1,37 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e8]:
+      - heading "AI Forensics Sentinel" [level=1] [ref=e9]
+      - generic [ref=e10]: Transfer Learning & Spectral Artifact Analysis
+    - generic [ref=e11]:
+      - button "Shortcuts ?" [ref=e12] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=e13]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded EfficientNet (Grad-CAM): loaded Cached results: 0" [ref=e14]':
+        - generic [ref=e16]: ONLINE · CUDA · 3/3 DETECTORS
+  - tablist "Analysis mode" [ref=e18]:
+    - tab "Image Deepfake Detection" [selected] [ref=e19] [cursor=pointer]
+    - tab "AI Text & LLM Detection" [ref=e24] [cursor=pointer]
+    - tab "Case History 0" [ref=e28] [cursor=pointer]:
+      - text: Case History
+      - generic [ref=e33]: "0"
+  - main [ref=e34]:
+    - tabpanel "Image Deepfake Detection" [ref=e35]:
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]: Image Forensic Ingestion
+          - generic [ref=e42]: Upload one or many images. Drag & drop, browse, or paste from clipboard (Ctrl+V).
+          - 'button "Add images: drop files here or press Enter to browse" [ref=e43] [cursor=pointer]':
+            - paragraph [ref=e48]: Drag and drop images here, or click to browse
+            - generic [ref=e49]: BMP, GIF, JPEG, PNG, PPM, TIFF, WEBP · up to 15.00 MB each · up to 25 files
+          - generic [ref=e50]:
+            - generic [ref=e51]: "Demo samples:"
+            - button "Camera-EXIF sample (Apple iPhone tags)" [ref=e52] [cursor=pointer]
+            - button "Generator-tagged sample (GAN grid + SD metadata)" [ref=e53] [cursor=pointer]
+          - button "Execute Deepfake Forensic Scan" [ref=e55] [cursor=pointer]
+          - generic [ref=e57]: Ctrl+Enter analyze · Ctrl+V paste image · Esc cancel
+        - generic [ref=e58]:
+          - generic [ref=e59]: Forensic Diagnostic Readout
+          - generic [ref=e63]: Calibrated detector ensemble, spectral forensics, Grad-CAM and provenance metadata
+          - paragraph [ref=e68]: No image submitted for forensic analysis yet.
+  - contentinfo [ref=e69]: Automated detection is probabilistic and is not proof of origin. Uploaded files are analysed in memory and are not stored by the server.

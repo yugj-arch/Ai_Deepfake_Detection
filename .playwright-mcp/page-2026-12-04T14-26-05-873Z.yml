@@ -1,0 +1,79 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - heading "Sentinel" [level=1] [ref=e5]
+      - generic [ref=e6]: Image and text checks
+    - navigation [ref=e7]:
+      - tablist "Sections" [ref=e8]:
+        - tab "Overview" [selected] [ref=e9] [cursor=pointer]
+        - tab "Check an image" [ref=e10] [cursor=pointer]
+        - tab "Check text" [ref=e11] [cursor=pointer]
+        - tab "Case history 9" [ref=e12] [cursor=pointer]:
+          - text: Case history
+          - generic [ref=e13]: "9"
+    - generic [ref=e14]:
+      - button "Shortcuts ?" [ref=e15] [cursor=pointer]:
+        - text: Shortcuts
+        - generic [ref=e16]: "?"
+      - 'status "Version 2.0.0 Image detector ensemble: loaded Learned text detector: loaded Face specialist (Grad-CAM): loaded Cached results: 2" [ref=e17]':
+        - generic [ref=e19]: Online · CUDA · 3/3 detectors
+  - main [ref=e20]:
+    - tabpanel "Overview" [ref=e21]:
+      - generic [ref=e22]:
+        - heading "Check a photo or a piece of writing" [level=2] [ref=e23]
+        - paragraph [ref=e24]: Sentinel estimates how likely it is that AI made it, and shows you why. Use the result as a lead to follow up. It is not proof.
+        - generic [ref=e25]:
+          - button "Check an image" [ref=e26] [cursor=pointer]
+          - button "Check text" [ref=e27] [cursor=pointer]
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - heading "Recent checks" [level=3] [ref=e30]
+          - list [ref=e31]:
+            - listitem [ref=e32]:
+              - button "TXT When we visited the local maritime museum last month, what struck me most wasn't 6 min ago Human" [ref=e33] [cursor=pointer]:
+                - generic [ref=e34]: TXT
+                - generic [ref=e35]:
+                  - generic [ref=e36]: When we visited the local maritime museum last month, what struck me most wasn't
+                  - generic [ref=e37]: 6 min ago
+                - generic [ref=e38]: Human
+            - listitem [ref=e39]:
+              - button "demo_generator_tagged.png 6 min ago Inconclusive" [ref=e40] [cursor=pointer]:
+                - generic [ref=e41]:
+                  - generic [ref=e42]: demo_generator_tagged.png
+                  - generic [ref=e43]: 6 min ago
+                - generic [ref=e44]: Inconclusive
+            - listitem [ref=e45]:
+              - button "landscape.png 12/3/2026 Authentic" [ref=e46] [cursor=pointer]:
+                - generic [ref=e47]:
+                  - generic [ref=e48]: landscape.png
+                  - generic [ref=e49]: 12/3/2026
+                - generic [ref=e50]: Authentic
+            - listitem [ref=e51]:
+              - button "demo_camera_exif.jpg 12/3/2026 Inconclusive" [ref=e52] [cursor=pointer]:
+                - generic [ref=e53]:
+                  - generic [ref=e54]: demo_camera_exif.jpg
+                  - generic [ref=e55]: 12/3/2026
+                - generic [ref=e56]: Inconclusive
+            - listitem [ref=e57]:
+              - button "real_000.png 12/3/2026 Authentic" [ref=e58] [cursor=pointer]:
+                - generic [ref=e59]:
+                  - generic [ref=e60]: real_000.png
+                  - generic [ref=e61]: 12/3/2026
+                - generic [ref=e62]: Authentic
+        - generic [ref=e63]:
+          - heading "9 checks so far" [level=3] [ref=e64]
+          - generic [ref=e65]:
+            - 'generic "AI-generated: 1" [ref=e66]'
+            - 'generic "Authentic or human: 5" [ref=e67]'
+            - 'generic "Inconclusive: 3" [ref=e68]'
+          - list [ref=e69]:
+            - listitem [ref=e70]:
+              - generic [ref=e72]: AI-generated
+              - generic [ref=e73]: "1"
+            - listitem [ref=e74]:
+              - generic [ref=e76]: Authentic or human
+              - generic [ref=e77]: "5"
+            - listitem [ref=e78]:
+              - generic [ref=e80]: Inconclusive
+              - generic [ref=e81]: "3"
+  - contentinfo [ref=e82]: These results are estimates and do not prove where something came from. The server reads your files in memory and does not keep them.
